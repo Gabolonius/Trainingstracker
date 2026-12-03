@@ -15,18 +15,19 @@
 <style>
 :root{
   --bg:#EFF1EE; --surface:#FFFFFF; --ink:#1E2328; --muted:#5F666D; --line:#D6DAD5;
-  --a:#C3313B; --b:#2C64AE; --ok:#2D7D52; --warn:#B4231B; --warn-bg:#FBE9E7; --note-bg:#FFF4D6; --note:#7A5A00;
+  --a:#C3313B; --b:#2C64AE; --f:#5B4BA6; --ok:#2D7D52; --warn:#B4231B; --warn-bg:#FBE9E7; --note-bg:#FFF4D6; --note:#7A5A00;
   --unit:var(--a);
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#15181B; --surface:#1F2327; --ink:#E7EAEC; --muted:#9AA1A8; --line:#353B41;
-    --a:#E5626A; --b:#6C9BE0; --ok:#5BBF86; --warn:#FF8A80; --warn-bg:#3A1F1D; --note-bg:#3A3220; --note:#F2D27A;
+    --a:#E5626A; --b:#6C9BE0; --f:#A898F0; --ok:#5BBF86; --warn:#FF8A80; --warn-bg:#3A1F1D; --note-bg:#3A3220; --note:#F2D27A;
     color-scheme:dark;
   }
 }
 body.unit-B{--unit:var(--b)}
+body.unit-F{--unit:var(--f)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -155,6 +156,16 @@ details.hist summary::-webkit-details-marker{display:none}
 .hint.bad{border-left-color:var(--warn);color:var(--warn);font-weight:600}
 input[type=file]{display:none}
 
+
+.fhead,.fset{display:grid;grid-template-columns:30px 1fr 1fr 44px;gap:6px;align-items:center}
+.fhead{margin-top:12px;font-size:.78rem;color:var(--muted);font-weight:700;text-align:center}
+.fset{padding:6px 0;border-top:1px solid var(--line)}
+.fset .lbl{font-weight:800;color:var(--muted);text-align:center}
+.fset.isdone .lbl{color:var(--ok)}
+.stepper.sm{width:100%}
+.stepper.sm button{width:34px;height:42px;font-size:1.2rem;flex:none}
+.stepper.sm output,.stepper.sm input{flex:1;min-width:0;width:100%;font-size:1.1rem}
+.check.sm{width:44px;height:44px;margin:0;font-size:1.1rem}
 /* Timer */
 .timer{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);
   padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;z-index:10}
@@ -335,6 +346,8 @@ function save(){
 function upgradeSession(s){
   if (s.page == null) s.page = 0;
   if (s.warmupMin == null) s.warmupMin = 10;
+  if (!s.entries) s.entries = {};
+  if (s.unit === 'F'){ if (!s.free) s.free = []; return; }
   const st = s.entries.stand;
   if (st && !st.mods) st.mods = modsFromVariant(st.variant);
 }
@@ -420,7 +433,7 @@ function reachedTop(id, e){
   return EX[id].machine ? done.length >= 2 : done.length === e.sets.length;
 }
 function nextUnit(){
-  const last = data.sessions[data.sessions.length - 1];
+  const last = data.sessions.filter(s => s.unit !== 'F').pop();
   return last && last.unit === 'A' ? 'B' : 'A';
 }
 function weekCount(){
@@ -670,7 +683,7 @@ function render(){
   const a = data.active;
   document.body.className = 'unit-' + (a ? a.unit : nextUnit());
   document.querySelectorAll('nav.main button').forEach(b => b.setAttribute('aria-current', String(b.dataset.v === view)));
-  document.getElementById('main').innerHTML = view === 'history' ? renderHistory() : (a ? renderSession(a) : renderStart());
+  document.getElementById('main').innerHTML = view === 'history' ? renderHistory() : (a ? (a.unit === 'F' ? renderFree(a) : renderSession(a)) : renderStart());
   renderTimer();
   keepAwake();
 }
@@ -690,6 +703,8 @@ function renderStart(){
     <div class="field"><span>Runden im Zirkel</span>${roundsSeg(startRounds)}</div>
     <button class="btn wide" data-act="start" data-unit="${u}">Einheit ${u} starten</button>
     <button class="link" data-act="start" data-unit="${o}">Stattdessen Einheit ${o} machen</button>
+    <button class="btn ghost wide" style="margin-top:6px" data-act="fstart">Freies Training starten</button>
+    <p class="meta" style="margin-top:6px">Ohne Plan: Geräte und Übungen frei auswählen und dokumentieren. Zählt nicht für den A/B-Wechsel.</p>
     <p class="small">Saubere Ausführung geht vor Gewicht. Bei Schmerzen im Sprunggelenk aufhören und Lele Bescheid geben.</p>`;
 }
 
@@ -764,6 +779,7 @@ function renderSession(s){
 }
 
 function sessionLines(s){
+  if (s.unit === 'F') return freeLines(s);
   return allEx(s.unit).map(id => {
     const e = s.entries[id]; if (!e) return null;
     const d = e.sets.filter(x => x.done); if (!d.length) return null;
@@ -772,13 +788,13 @@ function sessionLines(s){
   }).filter(Boolean);
 }
 const summaryLine = s => [
-  LOC[locOf(s)], `${s.rounds} Runden`, `Verfassung ${s.feel || '–'}`, `Sprunggelenk ${s.pain || '–'}`,
+  LOC[locOf(s)], s.unit === 'F' ? `${(s.free||[]).length} Übungen` : `${s.rounds} Runden`, `Verfassung ${s.feel || '–'}`, `Sprunggelenk ${s.pain || '–'}`,
   `Knie ${s.painKnee || '–'}`, s.stopped ? 'abgebrochen' : '', s.kneeFlag ? 'Knieschmerz vermerkt' : ''
 ].filter(Boolean).join(', ');
 
 function buildExport(){
   return 'Trainingsprotokoll\n\n' + data.sessions.slice(-8).map(s =>
-    `${fmtDate(s.date)}, Einheit ${s.unit} (${summaryLine(s)})\n` +
+    `${fmtDate(s.date)}, ${s.unit === 'F' ? 'Freies Training' : 'Einheit ' + s.unit} (${summaryLine(s)})\n` +
     sessionLines(s).map(l => '  ' + l).join('\n') + (s.note ? `\n  Notiz: ${s.note}` : '')
   ).join('\n\n');
 }
@@ -884,8 +900,8 @@ document.addEventListener('click', e => {
     case 'kneelvl': s.painKnee = s.painKnee === b.dataset.v ? '' : b.dataset.v; save(); break;
     case 'finish':
       delete s.page;
-      data.sessions.push(s); data.active = null; startRounds = s.rounds; startLoc = locOf(s); stopTimer(); save();
-      setStatus(`Einheit ${s.unit} gespeichert.`); window.scrollTo(0, 0); break;
+      data.sessions.push(s); data.active = null; startRounds = s.rounds || startRounds; startLoc = locOf(s); freePick = false; stopTimer(); save();
+      setStatus(s.unit === 'F' ? 'Freies Training gespeichert.' : `Einheit ${s.unit} gespeichert.`); window.scrollTo(0, 0); break;
     case 'discard':
       if (prevArmed === 'discard'){ data.active = null; stopTimer(); save(); setStatus('Einheit verworfen.'); window.scrollTo(0, 0); }
       else armed = 'discard';
@@ -911,6 +927,195 @@ document.addEventListener('click', e => {
   }
   render();
 });
+
+/* ---------- Freies Training ---------- */
+// Vorlage: gängige Technogym-Geräte (Selection-Linie) plus Freihantel, Kabel, Cardio
+const FREE_GROUPS = ['Beine','Brust','Rücken','Schultern','Arme','Rumpf','Kabelzug & frei','Cardio','Eigene'];
+const FREE_CAT = [
+  { k:'legpress', n:'Beinpresse', tg:'Leg Press', g:'Beine', t:'machine' },
+  { k:'kneeext', n:'Beinstrecker', tg:'Leg Extension', g:'Beine', t:'machine' },
+  { k:'legcurl', n:'Beinbeuger sitzend', tg:'Leg Curl', g:'Beine', t:'machine' },
+  { k:'pronecurl', n:'Beinbeuger liegend', tg:'Prone Leg Curl', g:'Beine', t:'machine' },
+  { k:'glute', n:'Gesäß-Presse', tg:'Glute Press', g:'Beine', t:'machine' },
+  { k:'abductor', n:'Abduktor (Beine auseinander)', tg:'Abductor', g:'Beine', t:'machine' },
+  { k:'adductor', n:'Adduktor (Beine zusammen)', tg:'Adductor', g:'Beine', t:'machine' },
+  { k:'multihip', n:'Hüftmaschine', tg:'Multi Hip', g:'Beine', t:'machine' },
+  { k:'calfm', n:'Wadenheben am Gerät', tg:'', g:'Beine', t:'machine' },
+  { k:'chestpress', n:'Brustpresse', tg:'Chest Press', g:'Brust', t:'machine' },
+  { k:'pectoral', n:'Butterfly', tg:'Pectoral', g:'Brust', t:'machine' },
+  { k:'latmachine', n:'Latzug', tg:'Lat Machine', g:'Rücken', t:'machine' },
+  { k:'vertical', n:'Latzug Hebel', tg:'Vertical Traction', g:'Rücken', t:'machine' },
+  { k:'lowrow', n:'Rudern sitzend', tg:'Low Row', g:'Rücken', t:'machine' },
+  { k:'upperback', n:'Oberer Rücken', tg:'Upper Back', g:'Rücken', t:'machine' },
+  { k:'lowerback', n:'Rückenstrecker', tg:'Lower Back', g:'Rücken', t:'machine' },
+  { k:'shoulderpress', n:'Schulterpresse', tg:'Shoulder Press', g:'Schultern', t:'machine' },
+  { k:'delts', n:'Seitheben am Gerät', tg:'Delts Machine', g:'Schultern', t:'machine' },
+  { k:'reversefly', n:'Reverse Butterfly', tg:'Reverse Fly', g:'Schultern', t:'machine' },
+  { k:'armcurl', n:'Bizeps-Curl am Gerät', tg:'Arm Curl', g:'Arme', t:'machine' },
+  { k:'armext', n:'Trizeps am Gerät', tg:'Arm Extension', g:'Arme', t:'machine' },
+  { k:'abcrunch', n:'Bauchmaschine', tg:'Abdominal Crunch', g:'Rumpf', t:'machine' },
+  { k:'totalab', n:'Bauch komplett', tg:'Total Abdominal', g:'Rumpf', t:'machine' },
+  { k:'rotary', n:'Rumpfrotation', tg:'Rotary Torso', g:'Rumpf', t:'machine' },
+  { k:'plank', n:'Unterarmstütz (Plank)', tg:'', g:'Rumpf', t:'time' },
+  { k:'cable', n:'Kabelzug', tg:'Dual Adjustable Pulley / Kinesis', g:'Kabelzug & frei', t:'machine', named:true },
+  { k:'bbsquat', n:'Kniebeuge Langhantel', tg:'', g:'Kabelzug & frei', t:'free' },
+  { k:'bench', n:'Bankdrücken', tg:'', g:'Kabelzug & frei', t:'free' },
+  { k:'deadlift', n:'Kreuzheben', tg:'', g:'Kabelzug & frei', t:'free' },
+  { k:'dbrow', n:'Rudern Kurzhantel', tg:'', g:'Kabelzug & frei', t:'free' },
+  { k:'pullup', n:'Klimmzüge', tg:'', g:'Kabelzug & frei', t:'free' },
+  { k:'pushup', n:'Liegestütze', tg:'', g:'Kabelzug & frei', t:'free' },
+  { k:'treadmill', n:'Laufband', tg:'Run', g:'Cardio', t:'cardio' },
+  { k:'bike', n:'Rad / Ergometer', tg:'Bike', g:'Cardio', t:'cardio' },
+  { k:'cross', n:'Crosstrainer', tg:'Synchro', g:'Cardio', t:'cardio' },
+  { k:'rower', n:'Rudergerät', tg:'Skillrow', g:'Cardio', t:'cardio' },
+  { k:'stairs', n:'Stepper', tg:'Climb', g:'Cardio', t:'cardio' }
+];
+const FREE_T = { machine:'Gewicht', free:'Gewicht', time:'Zeit', cardio:'Cardio' };
+let freePick = false, freeQuery = '', freeNew = false;
+
+function freeCatalog(){
+  const custom = (data.prefs.customEx || []).map(c => ({ ...c, g:'Eigene' }));
+  return [...FREE_CAT, ...custom];
+}
+function freeDef(key){ return freeCatalog().find(c => c.k === key) || { k:key, n:key, g:'Eigene', t:'machine' }; }
+function lastFree(key, excludeId){
+  for (let i = data.sessions.length - 1; i >= 0; i--){
+    const s = data.sessions[i];
+    if (s.unit !== 'F' || s.id === excludeId) continue;
+    const x = (s.free || []).find(f => f.k === key && f.sets.some(z => z.done));
+    if (x) return { x, s };
+  }
+  return null;
+}
+function newFreeSession(loc){
+  return { id:uid(), unit:'F', loc, date:new Date().toISOString(), entries:{}, free:[], feel:'', pain:'', painKnee:'', note:'' };
+}
+function addFree(s, key){
+  const d = freeDef(key), prev = lastFree(key);
+  let sets;
+  if (prev) sets = prev.x.sets.filter(z => z.done).map(z => ({ reps:z.reps, load:z.load, done:false }));
+  else if (d.t === 'cardio') sets = [{ reps:20, load:'', done:false }];
+  else if (d.t === 'time') sets = [0,1,2].map(() => ({ reps:30, load:'', done:false }));
+  else sets = [0,1,2].map(() => ({ reps:10, load:'', done:false }));
+  s.free.push({ k:key, sets, label: prev ? (prev.x.label || '') : '' });
+}
+const freeStep = d => d.t === 'machine' ? 2.5 : 1;
+function freeSetUnit(d){ return d.t === 'cardio' ? 'Min.' : d.t === 'time' ? 'Sek.' : 'Wdh.'; }
+function freeLoadLabel(d){ return d.t === 'cardio' ? 'km' : 'kg'; }
+function fmtSet(d, z){
+  if (d.t === 'cardio') return `${z.reps} Min.${z.load ? `, ${z.load} km` : ''}`;
+  if (d.t === 'time') return `${z.reps} s${z.load ? ` mit ${z.load} kg` : ''}`;
+  return `${z.reps}×${z.load ? ` ${z.load} kg` : ''}`;
+}
+function freeName(d, x){ return d.n + (x.label ? ` (${x.label})` : ''); }
+function freeLines(s){
+  return (s.free || []).map(x => {
+    const d = freeDef(x.k), done = x.sets.filter(z => z.done); if (!done.length) return null;
+    return `${freeName(d, x)}: ${done.map(z => fmtSet(d, z)).join(', ')}`;
+  }).filter(Boolean);
+}
+
+function renderFree(s){
+  let h = `<header class="sess-head"><div class="letter-sm" aria-hidden="true">F</div>
+    <div class="grow"><h1>Freies Training</h1><p class="meta" style="margin:0">${fmtDate(s.date)}, ${LOC[locOf(s)]}</p></div></header>`;
+  if (!s.free.length) h += `<p class="meta">Füg die erste Übung hinzu. Bei Geräten, die du schon einmal gemacht hast, übernimmt der Tracker Sätze, Wiederholungen und Gewicht vom letzten Mal.</p>`;
+  h += s.free.map((x, xi) => {
+    const d = freeDef(x.k), prev = lastFree(x.k, s.id);
+    const allDone = x.sets.length && x.sets.every(z => z.done);
+    return `<div class="card excard ${allDone ? 'done' : ''}">
+      <div class="top"><span class="tag">${esc(d.g)}${d.tg ? ` · ${esc(d.tg)}` : ''}</span>
+        <button class="link danger" style="padding:0" data-act="frem" data-x="${xi}">Entfernen</button></div>
+      <div class="name" style="margin-top:6px">${esc(freeName(d, x))}</div>
+      ${d.named ? `<div class="ctrlrow"><span class="lbl">Übung</span><input class="txtload" style="flex:1" data-ffield="label" data-x="${xi}" value="${esc(x.label)}" placeholder="z. B. Face Pull"></div>` : ''}
+      ${prev ? `<div class="last">Letztes Mal (${fmtDate(prev.s.date)}): ${esc(prev.x.sets.filter(z => z.done).map(z => fmtSet(d, z)).join(', '))}</div>` : ''}
+      <div class="fhead"><span></span><span>${freeSetUnit(d)}</span><span>${freeLoadLabel(d)}</span><span></span></div>
+      ${x.sets.map((z, si) => `<div class="fset ${z.done ? 'isdone' : ''}">
+        <span class="lbl">${d.t === 'cardio' ? '' : si+1}</span>
+        <div class="stepper sm"><button data-act="fdec" data-x="${xi}" data-s="${si}" aria-label="weniger">−</button><output>${z.reps}</output><button data-act="finc" data-x="${xi}" data-s="${si}" aria-label="mehr">+</button></div>
+        <div class="stepper sm"><button data-act="fldec" data-x="${xi}" data-s="${si}" aria-label="weniger">−</button><input inputmode="decimal" data-ffield="load" data-x="${xi}" data-s="${si}" value="${esc(z.load)}" placeholder="–" aria-label="${freeLoadLabel(d)}"><button data-act="flinc" data-x="${xi}" data-s="${si}" aria-label="mehr">+</button></div>
+        <button class="check sm" data-act="fdone" data-x="${xi}" data-s="${si}" aria-pressed="${z.done}" aria-label="Satz erledigt">✓</button>
+      </div>`).join('')}
+      ${d.t === 'cardio' ? '' : `<div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" data-act="fadd" data-x="${xi}">+ Satz</button>${x.sets.length > 1 ? `<button class="btn ghost" data-act="fpop" data-x="${xi}">− Satz</button>` : ''}</div>`}
+    </div>`;
+  }).join('');
+  if (freePick) h += freePicker();
+  else h += `<button class="btn wide" style="margin:14px 0" data-act="fpick">+ Übung hinzufügen</button>`;
+  h += finishCard(s);
+  return h;
+}
+
+function freePicker(){
+  const q = freeQuery.trim().toLowerCase();
+  const items = freeCatalog().filter(c => !q || (c.n + ' ' + (c.tg || '')).toLowerCase().includes(q));
+  let h = `<section class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><h2>Übung wählen</h2><button class="link" style="padding:0" data-act="fpickclose">Schließen</button></div>
+    <input class="txtload" style="width:100%;margin:10px 0" data-ffield="query" value="${esc(freeQuery)}" placeholder="Suchen, z. B. Latzug oder Chest">`;
+  FREE_GROUPS.forEach(g => {
+    const list = items.filter(c => c.g === g); if (!list.length) return;
+    h += `<h3>${g}</h3><div class="vids">` + list.map(c => `<button class="vid" style="text-align:left;cursor:pointer" data-act="fchoose" data-k="${esc(c.k)}">
+      <span class="play">+</span><span>${esc(c.n)}<span class="meta">${[c.tg ? 'Technogym: ' + c.tg : '', FREE_T[c.t]].filter(Boolean).map(esc).join(' · ')}</span></span></button>`).join('') + `</div>`;
+  });
+  if (!items.length) h += `<p class="meta">Nichts gefunden.</p>`;
+  h += freeNew
+    ? `<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Eigene Übung</h3>
+        <input class="txtload" style="width:100%" id="fnewName" value="${esc(freeQuery)}" placeholder="Name, z. B. Hip Thrust Maschine">
+        <div class="seg" style="margin:10px 0">${[['machine','Gerät'],['free','Freihantel'],['time','Zeit'],['cardio','Cardio']].map(([k,v]) => `<button data-act="fnewtype" data-v="${k}" aria-pressed="${(data.prefs.newType||'machine')===k}">${v}</button>`).join('')}</div>
+        <button class="btn wide" data-act="fnewsave">Speichern und hinzufügen</button></div>`
+    : `<button class="btn ghost wide" style="margin-top:14px" data-act="fnew">Eigene Übung anlegen</button>`;
+  return h + `</section>`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, s = data.active;
+  if (act === 'fstart'){ data.active = newFreeSession(startLoc); freePick = true; freeQuery = ''; save(); window.scrollTo(0, 0); return; }
+  if (!s || s.unit !== 'F' || !act.startsWith('f') || ['feel','finish'].includes(act)) return;
+  const x = s.free[+b.dataset.x], si = +b.dataset.s, d = x ? freeDef(x.k) : null;
+  switch (act){
+    case 'fpick': freePick = true; freeQuery = ''; freeNew = false; break;
+    case 'fpickclose': freePick = false; freeNew = false; break;
+    case 'fchoose': addFree(s, b.dataset.k); freePick = false; freeQuery = ''; freeNew = false; break;
+    case 'fnew': freeNew = true; break;
+    case 'fnewtype': data.prefs.newType = b.dataset.v; { const n = document.getElementById('fnewName'); if (n) freeQuery = n.value; } break;
+    case 'fnewsave': {
+      const name = (document.getElementById('fnewName').value || '').trim();
+      if (!name){ setStatus('Bitte einen Namen eingeben.'); return; }
+      const key = 'c_' + uid();
+      data.prefs.customEx = [...(data.prefs.customEx || []), { k:key, n:name, tg:'', t:data.prefs.newType || 'machine' }];
+      addFree(s, key); freePick = false; freeNew = false; freeQuery = ''; break;
+    }
+    case 'frem': s.free.splice(+b.dataset.x, 1); break;
+    case 'finc': case 'fdec': {
+      const step = d.t === 'time' ? 5 : 1;
+      x.sets[si].reps = Math.max(0, x.sets[si].reps + (act === 'finc' ? step : -step)); break;
+    }
+    case 'flinc': case 'fldec': {
+      const z = x.sets[si], cur = parseNum(z.load) ?? 0, st = d.t === 'cardio' ? 0.5 : freeStep(d);
+      z.load = fmtNum(Math.max(0, cur + (act === 'flinc' ? st : -st)));
+      // Gewicht für noch offene Folgesätze mitziehen
+      x.sets.slice(si + 1).forEach(n => { if (!n.done) n.load = z.load; });
+      break;
+    }
+    case 'fdone': {
+      const z = x.sets[si]; z.done = !z.done;
+      if (z.done && d.t !== 'cardio') startRest({ sec:90, label:'Pause (ca. 1–2 Min.)' });
+      break;
+    }
+    case 'fadd': { const l = x.sets[x.sets.length - 1]; x.sets.push({ reps:l.reps, load:l.load, done:false }); break; }
+    case 'fpop': if (x.sets.length > 1 && !x.sets[x.sets.length - 1].done) x.sets.pop(); break;
+    default: return;
+  }
+  save();
+}, true);
+document.addEventListener('input', e => {
+  const f = e.target.dataset.ffield, s = data.active; if (!f) return;
+  if (f === 'query'){ freeQuery = e.target.value; const pos = e.target.selectionStart; render(); const q = document.querySelector('[data-ffield=query]'); if (q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(_){} } return; }
+  if (!s || s.unit !== 'F') return;
+  const x = s.free[+e.target.dataset.x]; if (!x) return;
+  if (f === 'label') x.label = e.target.value;
+  if (f === 'load'){ const si = +e.target.dataset.s; x.sets[si].load = e.target.value; x.sets.slice(si + 1).forEach(n => { if (!n.done) n.load = e.target.value; }); }
+  save();
+});
+document.addEventListener('change', e => { if (e.target.dataset.ffield === 'load') render(); });
 
 document.addEventListener('input', e => {
   const f = e.target.dataset.field, s = data.active; if (!f || !s) return;
