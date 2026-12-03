@@ -193,6 +193,8 @@ input[type=file]{display:none}
 
 <script>
 const KEY = 'physio-tracker-v1';
+const APP_VERSION = '2026-12-03b';
+let updateAvail = false;
 let data = { sessions: [], active: null, lastBackup: null, prefs: {} };
 let view = 'today';
 let startRounds = 2;
@@ -402,7 +404,12 @@ function backupCard(){
   return `<section class="card backup"><h2>Sicherung</h2>
     <p class="meta">${where} ${when} Ein Backup ist eine Datei mit allen Einheiten, die du z. B. in iCloud Drive ablegst. Beim Wiederherstellen werden fehlende Einheiten ergänzt, nichts wird überschrieben.</p>
     <div class="btns"><button class="btn" data-act="backup">Backup erstellen</button><button class="btn ghost" data-act="restore">Backup wiederherstellen</button></div>
-    <input type="file" id="restoreFile" accept="application/json,.json"></section>`;
+    <input type="file" id="restoreFile" accept="application/json,.json">
+    <p class="meta" style="margin-top:12px">Version ${APP_VERSION}</p>
+    <button class="btn ghost" data-act="checkupd">Nach Update suchen</button>${updateAvail ? `<button class="btn" style="margin-top:8px;width:100%" data-act="loadnew">Neue Version laden</button>` : ''}</section>`;
+}
+function updateHint(){
+  return updateAvail ? `<div class="hint">Eine neue Version ist verfügbar. Deine Daten bleiben erhalten.<button class="btn" style="margin-top:8px;width:100%" data-act="loadnew">Jetzt aktualisieren</button></div>` : '';
 }
 function storageHint(){
   if (!storageOk) return `<div class="hint bad">Hier kann nicht gespeichert werden. Öffne den Tracker über seine Webadresse in Safari, nicht aus der Dateien-App, und nicht im privaten Modus.</div>`;
@@ -693,7 +700,7 @@ function roundsSeg(cur){
 function renderStart(){
   const u = nextUnit(), o = u === 'A' ? 'B' : 'A', w = weekCount();
   const last = data.sessions[data.sessions.length - 1];
-  return `${storageHint()}<section class="hero">
+  return `${updateHint()}${storageHint()}<section class="hero">
       <p class="kicker">Nächste Einheit</p>
       <div class="letter" aria-hidden="true">${u}</div>
       <p>${w === 0 ? 'Diese Woche noch keine Einheit.' : `Diese Woche ${w} ${w===1?'Einheit':'Einheiten'}, Ziel sind 2–3.`}</p>
@@ -914,6 +921,8 @@ document.addEventListener('click', e => {
     }
     case 'export': exportText = buildExport(); break;
     case 'backup': exportBackup(); return;
+    case 'checkupd': checkUpdate(true); return;
+    case 'loadnew': if (data.active){ setStatus('Bitte zuerst die offene Einheit speichern oder verwerfen.'); return; } loadNewest(); return;
     case 'restore': document.getElementById('restoreFile').click(); return;
     case 'copy': {
       const ta = document.getElementById('exp');
@@ -1200,8 +1209,20 @@ document.addEventListener('toggle', e => {
 }, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && timer) updTimer(); keepAwake(); });
 
+async function checkUpdate(manual){
+  try{
+    const r = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
+    const t = await r.text(), m = t.match(/const APP_VERSION = '([^']+)'/);
+    updateAvail = !!(m && m[1] !== APP_VERSION);
+    if (manual) setStatus(updateAvail ? 'Neue Version gefunden.' : 'Du hast die aktuelle Version.');
+    render();
+  }catch(e){ if (manual) setStatus('Prüfen nicht möglich, bist du online?'); }
+}
+function loadNewest(){ location.replace(location.pathname + '?v=' + Date.now()); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); });
 (async () => {
   await loadData();
+  setTimeout(() => checkUpdate(false), 800);
   const last = data.sessions[data.sessions.length - 1];
   if (last){ startRounds = last.rounds || 2; startLoc = locOf(last); }
   render();
