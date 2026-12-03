@@ -67,7 +67,7 @@ Worauf man achten sollte:
 
 ## Videos
 
-Die verlinkten Übungsvideos stammen hauptsächlich von [MuscleWiki](https://musclewiki.com/de-de/): kostenlos, ohne Anmeldung, mit kurzen Clips von vorne und von der Seite und einer Anleitung auf Deutsch. Wo es dort keine passende Übung gibt, verlinkt die App [Physitrack](https://www.physitrack.com/). Physitrack zeigt ohne Abo nur 5 Videos pro Monat, darauf weist die App bei diesen Links hin. Zusätzlich gibt es bei jeder Übung eine YouTube-Suche.
+Die verlinkten Übungsvideos stammen hauptsächlich von [MuscleWiki](https://musclewiki.com/de-de/): kostenlos, ohne Anmeldung, mit kurzen Clips von vorne und von der Seite und einer Anleitung auf Deutsch. Die Knöpfe „Von vorne“ und „Von der Seite“ öffnen das Video direkt im Videoplayer des Geräts. Das funktioniert auch dort, wo die Clips auf der MuscleWiki-Seite nicht von selbst starten, etwa am iPhone im Stromsparmodus. Wo es dort keine passende Übung gibt, verlinkt die App [Physitrack](https://www.physitrack.com/). Physitrack zeigt ohne Abo nur 5 Videos pro Monat, darauf weist die App bei diesen Links hin. Zusätzlich gibt es bei jeder Übung eine YouTube-Suche.
 
 Die Videos gehören den jeweiligen Anbietern, die App verlinkt sie nur.
 
