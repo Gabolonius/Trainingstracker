@@ -193,8 +193,11 @@ input[type=file]{display:none}
 
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-03c';
+const APP_VERSION = '2026-12-03d';
 let updateAvail = false;
+let infoState = {}, scrollToEl = null;
+try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
+function saveUi(){ try{ sessionStorage.setItem(KEY + '-ui', JSON.stringify({ info:infoState, y:window.scrollY })); }catch(e){} }
 let data = { sessions: [], active: null, lastBackup: null, prefs: {} };
 let view = 'today';
 let startRounds = 2;
@@ -211,72 +214,70 @@ const EX = {
     how:'Rücken an die Lehne, Füße hüftbreit in der Mitte der Platte. Langsam beugen, dann wieder wegdrücken.',
     cues:['Knie zeigen in Richtung Zehen und fallen nicht nach innen','Knie oben nicht ganz durchdrücken','Unterer Rücken bleibt an der Lehne, Gesäß hebt nicht ab','Langsam zurück, nicht fallen lassen'],
     feel:'Vordere Oberschenkel (Quadrizeps) und Gesäß',
-    videos:[{t:'Beinpresse am Gerät, beidbeinig', u:'https://sweat.com/exercises/leg-press', src:'Sweat'}] },
+    videos:[{t:'Beinpresse', u:'https://musclewiki.com/de-de/exercise/machine-leg-press', src:'MuscleWiki'}] },
   squat: { tools:true, name:'Squats', hint:'Band um die Knie, Gewicht vor dem Körper', load:'kg',
     how:'Band knapp über den Knien, Füße etwa schulterbreit. Gewicht nah vor der Brust halten, Hüfte nach hinten schieben, als würdest du dich auf einen Stuhl setzen, dann wieder aufstehen.',
     cues:['Knie aktiv gegen das Band nach außen drücken, sie zeigen über die Zehen','Fersen bleiben am Boden','Oberkörper aufrecht, Gewicht bleibt nah am Körper','So tief, wie es sauber und schmerzfrei geht'],
     feel:'Vordere Oberschenkel und Gesäß, durch das Band auch seitlich am Gesäß',
-    videos:[{t:'Squat mit Band um die Oberschenkel', u:'https://sweat.com/exercises/squat-with-band', src:'Sweat'},
-            {t:'Goblet-Squat: Gewicht vor der Brust', u:'https://us.physitrack.com/home-exercise-video/goblet-squat---weights'}] },
+    videos:[{t:'Squat mit Miniband um die Knie', u:'https://musclewiki.com/de-de/exercise/mini-band-squat', src:'MuscleWiki'},{t:'Goblet-Squat: Kettlebell vor der Brust', u:'https://musclewiki.com/de-de/exercise/kettlebell-goblet-squat', src:'MuscleWiki'}] },
   rdl: { tools:true, name:'RDL', hint:'Kreuzheben mit gestreckten Beinen', load:'kg', perSideWith:['Kurzhantel'], defLoad:'4', defTool:'Kurzhantel', home:{ load:'10', tool:'Kettlebell' },
     how:'Hüftbreit stehen, Knie leicht gebeugt und so lassen. Hüfte nach hinten schieben und den Oberkörper nach vorne neigen, das Gewicht gleitet nah an den Beinen nach unten. Dann Hüfte nach vorne schieben und aufrichten.',
     cues:['Rücken bleibt gerade, kein Rundrücken','Die Bewegung kommt aus der Hüfte, nicht aus den Knien','Nur so tief, wie der Rücken gerade bleibt, meist etwa bis unters Knie','Oben Gesäß anspannen, nicht ins Hohlkreuz lehnen'],
     feel:'Rückseite der Oberschenkel und Gesäß, nicht im unteren Rücken',
-    videos:[{t:'RDL mit Kettlebell, beidbeinig', u:'https://sweat.com/exercises/romanian-kettlebell-deadlift', src:'Sweat'}] },
+    videos:[{t:'RDL mit Kettlebell', u:'https://musclewiki.com/de-de/exercise/kettlebell-romanian-deadlift', src:'MuscleWiki'}] },
   calf: { tools:true, name:'Wadenheben', load:'kg', variants:['beidbeinig','beidbeinig hoch, einbeinig runter','einbeinig'],
     how:'Aufrecht stehen, mit einer Hand an der Wand festhalten. Langsam auf die Zehenballen hochdrücken, oben kurz halten und in 2–3 Sekunden wieder absenken.',
     cues:['Ganz nach oben kommen, die ganze Bewegung nutzen','Gewicht über Großzehe und zweiter Zehe, das Sprunggelenk kippt nicht nach außen','Absenken langsamer als hochdrücken','Knie gestreckt, aber nicht durchgedrückt'],
     feel:'Wade',
     videosBy:{
-      'beidbeinig':[{t:'Wadenheben beidbeinig', u:'https://ie.physitrack.com/home-exercise-video/bilateral-straight-leg-calf-raise'}],
-      'beidbeinig hoch, einbeinig runter':[{t:'Beidbeinig hoch, einbeinig runter', u:'https://us.physitrack.com/home-exercise-video/eccentric-calf-exercises-on-floor'}],
-      'einbeinig':[{t:'Wadenheben einbeinig an der Wand', u:'https://us.physitrack.com/home-exercise-video/dynamic-calf-raise-standing'}] } },
+      'beidbeinig':[{t:'Wadenheben beidbeinig', u:'https://musclewiki.com/de-de/exercise/calf-raise-1b-bilateral-floor', src:'MuscleWiki'}],
+      'beidbeinig hoch, einbeinig runter':[{t:'Beidbeinig hoch, einbeinig langsam runter', u:'https://musclewiki.com/de-de/exercise/calf-raise-2a-eccentric-unilateral-floor', src:'MuscleWiki'}],
+      'einbeinig':[{t:'Wadenheben einbeinig', u:'https://musclewiki.com/de-de/exercise/calf-raise-2b-unilateral-floor', src:'MuscleWiki'}] } },
   pallof: { name:'Pallof Press', side:true, load:'Band/kg', text:true,
     how:'Band auf Brust- bis Bauchnabelhöhe befestigen und seitlich dazu stehen. Griff mit beiden Händen an die Brust, Arme gerade nach vorne strecken, kurz halten und zurück.',
     cues:['Oberkörper und Becken drehen nicht zum Band hin','Knie leicht gebeugt, Bauch und Gesäß angespannt','Vorne 1–2 Sekunden halten, dort ist es am schwersten','Abstand so wählen, dass das Band auch am Anfang Spannung hat'],
     feel:'Seitliche Bauchmuskeln und der ganze Rumpf',
-    videos:[{t:'Pallof Press mit Band', u:'https://www.physitrack.com/de/exercise-library/how-to-perform-the-pallof-press-exercise'}] },
+    videos:[{t:'Pallof Press mit Band', u:'https://musclewiki.com/de-de/exercise/band-pallof-press', src:'MuscleWiki'}] },
   foot: { name:'Fuß nach außen gegen Theraband', side:true, load:'Band', text:true,
     how:'Im Sitzen das Band um den Vorfuß legen und gegen die Zugrichtung nach außen spannen. Den Fuß aus dem Sprunggelenk nach außen drehen und langsam zurückführen.',
     cues:['Nur das Sprunggelenk bewegt sich, Unterschenkel und Knie bleiben ruhig','Die Fußaußenkante führt die Bewegung','Langsam zurück, das Band nicht zurückschnalzen lassen'],
     feel:'Außenseite des Unterschenkels (Wadenbeinmuskeln)',
-    videos:[{t:'Fuß gegen Band nach außen, im Sitzen', u:'https://us.physitrack.com/home-exercise-video/resisted-ankle-eversion'}] },
+    videos:[{t:'Fuß nach außen drehen (ohne Band)', u:'https://musclewiki.com/de-de/exercise/eversions', src:'MuscleWiki'},{t:'Fuß gegen Band nach außen, im Sitzen', u:'https://us.physitrack.com/home-exercise-video/resisted-ankle-eversion', limited:true}] },
   stand: { name:'Einbeinstand', side:true, time:true, mods:['Augen zu','weiche Unterlage'],
     how:'Auf einem Bein stehen, das andere leicht anheben. Wand oder Stuhl in Reichweite, vor allem mit geschlossenen Augen. Der Timer läuft erst links, dann rechts.',
     cues:['Standbein-Knie ganz leicht gebeugt, nicht durchgedrückt','Becken bleibt waagrecht','Fuß belastet Ferse, Groß- und Kleinzehenballen','Wackeln ist normal, das ist das Training'],
     feel:'Fuß, Sprunggelenk und seitliche Hüfte',
     videosBy:{
-      'base':[{t:'Einbeinstand, erst offen, dann Augen zu', u:'https://ca.physitrack.com/home-exercise-video/single-leg-balance-with-eyes-closed---alternating-legs'}],
-      'Augen zu':[{t:'Einbeinstand mit geschlossenen Augen', u:'https://uk.physitrack.com/home-exercise-video/single-leg-stance-eyes-closed'}],
-      'weiche Unterlage':[{t:'Einbeinstand auf weicher Unterlage', u:'https://us.physitrack.com/home-exercise-video/sls-on-foam-balance-mat'}] } },
+      'base':[{t:'Einbeinstand', u:'https://musclewiki.com/de-de/exercise/bodyweight-single-leg-balance-stable', src:'MuscleWiki'}],
+      'Augen zu':[{t:'Einbeinstand', u:'https://musclewiki.com/de-de/exercise/bodyweight-single-leg-balance-stable', src:'MuscleWiki'},{t:'Einbeinstand mit geschlossenen Augen', u:'https://uk.physitrack.com/home-exercise-video/single-leg-stance-eyes-closed', limited:true}],
+      'weiche Unterlage':[{t:'Einbeinstand auf weicher Unterlage (Bosu)', u:'https://musclewiki.com/de-de/exercise/balance-3-single-leg-bosu-ball', src:'MuscleWiki'}] } },
   legcurl: { name:'Leg Curls', machine:true, load:'kg',
     how:'Gerät so einstellen, dass das Kniegelenk auf Höhe der Drehachse liegt und das Polster knapp über der Ferse sitzt. Fersen Richtung Gesäß ziehen, langsam zurück.',
     cues:['Becken bleibt auf dem Polster bzw. an der Lehne','Kein Schwung','Langsam zurück, nicht fallen lassen'],
     feel:'Rückseite der Oberschenkel',
-    videos:[{t:'Leg Curls im Sitzen am Gerät', u:'https://uk.physitrack.com/home-exercise-video/seated-hamstring-curl---machine'}] },
+    videos:[{t:'Beinbeuger sitzend', u:'https://musclewiki.com/de-de/exercise/machine-seated-leg-curl', src:'MuscleWiki'}] },
   lunge: { tools:true, name:'Ausfallschritte nach vorne', side:true, load:'kg',
     how:'Großen Schritt nach vorne, beide Knie beugen, bis das hintere Knie knapp über dem Boden ist. Mit dem vorderen Fuß kräftig zurück in den Stand drücken.',
     cues:['Vorderes Knie zeigt über den Fuß, fällt nicht nach innen','Oberkörper aufrecht','Schritt lang genug, dass die vordere Ferse belastet bleibt','Kontrolliert landen, nicht in den Schritt fallen'],
     feel:'Vordere Oberschenkel und Gesäß des vorderen Beins',
-    videos:[{t:'Ausfallschritte nach vorne', u:'https://ca.physitrack.com/home-exercise-video/alternating-forward-lunges---bodyweight'},
-            {t:'Ausfallschritte mit Kurzhanteln', u:'https://ca.physitrack.com/home-exercise-video/forward-lunge-with-dumbbells'}] },
+    videos:[{t:'Ausfallschritte nach vorne', u:'https://musclewiki.com/de-de/exercise/forward-lunge', src:'MuscleWiki'},{t:'Ausfallschritte mit Kurzhanteln', u:'https://musclewiki.com/de-de/exercise/dumbbell-forward-lunge', src:'MuscleWiki'}] },
   bridge: { tools:true, name:'Bridges', hint:'Becken heben', load:'kg', variants:['beidbeinig','einbeinig'],
     how:'Auf dem Rücken liegen, Füße hüftbreit aufgestellt, Fersen nicht zu weit vom Gesäß. Gesäß anspannen und das Becken heben, bis Schultern, Hüfte und Knie eine Linie bilden. Langsam absenken.',
     cues:['Oben Gesäß fest anspannen, nicht ins Hohlkreuz drücken','Knie bleiben hüftbreit','Einbeinig: Becken bleibt waagrecht und kippt nicht ab'],
     feel:'Gesäß und Rückseite der Oberschenkel, nicht im unteren Rücken',
     videosBy:{
-      'beidbeinig':[{t:'Bridge beidbeinig', u:'https://sweat.com/exercises/glute-bridge', src:'Sweat'}],
-      'einbeinig':[{t:'Bridge einbeinig', u:'https://us.physitrack.com/home-exercise-video/single-leg-glute-bridge'}] } },
+      'beidbeinig':[{t:'Bridge beidbeinig', u:'https://musclewiki.com/de-de/exercise/glute-bridge', src:'MuscleWiki'}],
+      'einbeinig':[{t:'Bridge einbeinig', u:'https://musclewiki.com/de-de/exercise/single-leg-glute-bridge', src:'MuscleWiki'}] } },
   lateral: { tools:true, name:'Seitheben', hint:'Arme seitlich heben', load:'kg', defLoad:'3', defTool:'Kurzhantel',
     how:'Aufrecht stehen, Hanteln seitlich neben dem Körper. Arme mit leicht gebeugten Ellbogen seitlich bis auf Schulterhöhe heben und langsam wieder senken.',
     cues:['Schultern bleiben tief, nicht zu den Ohren ziehen','Kein Schwung aus dem Oberkörper','Nur bis Schulterhöhe','Absenken langsam'],
     feel:'Seitliche Schulter (Deltamuskel)',
-    videos:[{t:'Seitheben mit Kurzhanteln', u:'https://ie.physitrack.com/home-exercise-video/dumbbell-lateral-raise'}] },
+    videos:[{t:'Seitheben mit Kurzhanteln', u:'https://musclewiki.com/de-de/exercise/dumbbell-lateral-raise', src:'MuscleWiki'}] },
   kneeext: { name:'Knee Extension', machine:true, load:'kg',
     how:'Gerät so einstellen, dass das Kniegelenk auf Höhe der Drehachse liegt und das Polster vorne über dem Sprunggelenk. Beine strecken, kurz halten, langsam zurück.',
     cues:['Rücken an der Lehne, Griffe festhalten','Oben kurz halten','Langsam zurück, nicht fallen lassen'],
     feel:'Vordere Oberschenkel',
-    videos:[{t:'Knee Extension am Gerät', u:'https://us.physitrack.com/home-exercise-video/knee-extension---machine---version-2'}] }
+    videos:[{t:'Beinstrecker', u:'https://musclewiki.com/de-de/exercise/machine-leg-extension', src:'MuscleWiki'}] }
 };
 const YT = {"legpress": "Beinpresse richtig ausführen", "squat": "Squat mit Miniband Knie Anleitung", "rdl": "Rumänisches Kreuzheben Kettlebell Anleitung", "calf": "Wadenheben richtig ausführen", "pallof": "Pallof Press Band Anleitung", "foot": "Fuß Eversion Theraband Übung", "stand": "Einbeinstand Gleichgewicht Übung", "legcurl": "Beinbeuger Maschine richtig", "lunge": "Ausfallschritt nach vorne richtig", "bridge": "Glute Bridge richtig ausführen", "lateral": "Seitheben Kurzhantel richtig", "kneeext": "Beinstrecker Maschine richtig"};
 const WARMUP = { how:'Locker treten mit leichtem Widerstand, sodass du dich noch gut unterhalten könntest. Gegen Ende darf es etwas zügiger werden.', feel:'Beine warm, Puls leicht erhöht' };
@@ -582,10 +583,16 @@ function videosFor(id, e){
   }
   return ex.videosBy[e.variant] || Object.values(ex.videosBy)[0];
 }
+function vidLink(v){
+  const meta = v.src === 'MuscleWiki' ? 'Video bei MuscleWiki, Anleitung auf Deutsch' : `Video bei ${v.src || PT}, auf Englisch${v.limited ? ', max. 5 Videos pro Monat' : ''}`;
+  return `<a class="vid" href="${v.u}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(v.t)}<span class="meta">${meta}</span></span></a>`;
+}
+function infoOpen(key, def){ return key in infoState ? infoState[key] : def; }
 function infoBlock(id, e, open){
   const ex = EX[id];
-  const vids = videosFor(id, e).map(v => `<a class="vid" href="${v.u}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(v.t)}<span class="meta">Video bei ${v.src || PT}, auf Englisch</span></span></a>`).join('');
-  return `<details class="info" ${open ? 'open' : ''}><summary>Ausführung, worauf achten, Video</summary>
+  const vids = videosFor(id, e).map(vidLink).join('');
+  const key = 'p:' + id;
+  return `<details class="info" data-info="${key}" ${infoOpen(key, open) ? 'open' : ''}><summary>Ausführung, worauf achten, Video</summary>
     <p>${esc(ex.how)}</p>
     <h3>Worauf achten</h3><ul>${ex.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     <h3>Spüren solltest du es</h3><p>${esc(ex.feel)}</p>
@@ -668,7 +675,7 @@ function warmupCard(s, page){
       <div class="stepper"><button data-act="wdec" aria-label="kürzer">−</button><output>${s.warmupMin}</output><button data-act="winc" aria-label="länger">+</button></div><span class="meta">Min.</span>
       ${page ? '' : `<button class="check" data-act="warmup" aria-pressed="${s.warmup}" aria-label="Aufwärmen erledigt">✓</button>`}</div>
     <button class="btn ghost wide timerbtn" data-act="warmtimer">Timer starten: ${s.warmupMin} Minuten</button>
-    <details class="info" ${page ? 'open' : ''}><summary>Worauf achten</summary><p>${esc(WARMUP.how)}</p><h3>Spüren solltest du</h3><p>${esc(WARMUP.feel)}</p></details>
+    <details class="info" data-info="warmup" ${infoOpen('warmup', page) ? 'open' : ''}><summary>Worauf achten</summary><p>${esc(WARMUP.how)}</p><h3>Spüren solltest du</h3><p>${esc(WARMUP.feel)}</p></details>
   </div>`;
 }
 
@@ -690,7 +697,10 @@ function render(){
   const a = data.active;
   document.body.className = 'unit-' + (a ? a.unit : nextUnit());
   document.querySelectorAll('nav.main button').forEach(b => b.setAttribute('aria-current', String(b.dataset.v === view)));
+  const y = window.scrollY;
   document.getElementById('main').innerHTML = view === 'history' ? renderHistory() : (a ? (a.unit === 'F' ? renderFree(a) : renderSession(a)) : renderStart());
+  window.scrollTo(0, y);
+  if (scrollToEl){ const el = document.querySelector(scrollToEl); scrollToEl = null; if (el) el.scrollIntoView({ block:'start' }); }
   renderTimer();
   keepAwake();
 }
@@ -1062,7 +1072,7 @@ const FREE_INFO = {
   rower:{ how:'Reihenfolge Beine – Oberkörper – Arme beim Zug, umgekehrt zurück. Füße fest in den Schlaufen.', cues:['Kraft kommt aus den Beinen','Rücken gerade','Griff zum unteren Brustbein ziehen'], feel:'Beine, Rücken, Arme, Puls erhöht', yt:'Rudergerät richtige Technik' },
   stairs:{ how:'Aufrecht steigen, ganzen Fuß aufsetzen. Tempo nach Gefühl.', cues:['Nicht auf die Griffe stützen','Aufrecht bleiben','Gleichmäßiger Rhythmus'], feel:'Gesäß, Oberschenkel, Puls erhöht', yt:'Stepper richtig benutzen' }
 };
-const FREE_PT = {"latmachine": [{"t": "Latzug am Gerät", "u": "https://au.physitrack.com/home-exercise-video/lat-pulldown"}], "vertical": [{"t": "Latzug am Gerät", "u": "https://au.physitrack.com/home-exercise-video/lat-pulldown"}], "chestpress": [{"t": "Brustpresse am Gerät", "u": "https://na.physitrack.com/home-exercise-video/machine-chest-press"}], "pectoral": [{"t": "Butterfly am Gerät", "u": "https://ca.physitrack.com/home-exercise-video/pec-dec"}], "lowrow": [{"t": "Rudern sitzend am Gerät", "u": "https://us.physitrack.com/home-exercise-video/seated-row%252c-machine"}], "abductor": [{"t": "Abduktor am Gerät", "u": "https://ca.physitrack.com/home-exercise-video/resistance-machine-hip-abduction"}], "adductor": [{"t": "Adduktor am Gerät, sitzend", "u": "https://au.physitrack.com/home-exercise-video/machine-hip-adduction"}], "multihip": [{"t": "Hüftstreckung stehend am Gerät", "u": "https://uk.physitrack.com/home-exercise-video/standing-single-hip-extension-machine"}], "glute": [{"t": "Hüftstreckung am Gerät", "u": "https://ca.physitrack.com/home-exercise-video/hip-extension-in-a-machine"}], "pronecurl": [{"t": "Beinbeuger liegend am Gerät", "u": "https://us.physitrack.com/home-exercise-video/prone-leg-curl-%2528machine%2529"}], "calfm": [{"t": "Wadenheben stehend am Gerät", "u": "https://us.physitrack.com/home-exercise-video/standing-calf-raise-in-a-machine"}, {"t": "Wadenheben sitzend am Gerät", "u": "https://us.physitrack.com/home-exercise-video/seated-calf-raise-in-a-machine"}], "shoulderpress": [{"t": "Schulterpresse am Gerät", "u": "https://au.physitrack.com/home-exercise-video/shoulder-press-machine"}], "reversefly": [{"t": "Reverse Butterfly am Gerät", "u": "https://ca.physitrack.com/home-exercise-video/machine-reverse-fly"}], "armcurl": [{"t": "Bizeps-Curl am Gerät", "u": "https://us.physitrack.com/home-exercise-video/biceps-curl-machine"}], "abcrunch": [{"t": "Bauchmaschine", "u": "https://us.physitrack.com/home-exercise-video/abdominal-crunch-machine"}], "totalab": [{"t": "Bauchmaschine", "u": "https://ie.physitrack.com/home-exercise-video/ab-crunch-in-a-machine---version-1"}], "lowerback": [{"t": "Rückenstrecker am Gerät", "u": "https://au.physitrack.com/home-exercise-video/seated-back-extension-machine"}], "rotary": [{"t": "Rumpfrotation am Gerät", "u": "https://us.physitrack.com/home-exercise-video/seated-trunk-rotations-in-machine"}], "plank": [{"t": "Unterarmstütz", "u": "https://us.physitrack.com/home-exercise-video/plank-for-core"}], "bbsquat": [{"t": "Kniebeuge mit Langhantel", "u": "https://us.physitrack.com/home-exercise-video/back-squat-with-barbell"}], "bench": [{"t": "Bankdrücken mit Langhantel", "u": "https://uk.physitrack.com/home-exercise-video/barbell-bench-press"}], "deadlift": [{"t": "Kreuzheben mit Langhantel", "u": "https://us.physitrack.com/home-exercise-video/barbell-deadlift"}], "dbrow": [{"t": "Rudern Kurzhantel an der Bank", "u": "https://us.physitrack.com/home-exercise-video/bent-over-dumbbell-row-on-bench"}], "pullup": [{"t": "Klimmzüge", "u": "https://uk.physitrack.com/home-exercise-video/pull-ups"}, {"t": "Klimmzüge mit Unterstützung", "u": "https://us.physitrack.com/home-exercise-video/pull-up"}], "treadmill": [{"t": "Gehen am Laufband", "u": "https://au.physitrack.com/home-exercise-video/walking-on-a-treadmill"}], "bike": [{"t": "Rad richtig einstellen", "u": "https://ca.physitrack.com/home-exercise-video/stationary-cycling---setting-up-a-bike"}, {"t": "Ergometer", "u": "https://us.physitrack.com/home-exercise-video/upright-exercise-bike"}], "stairs": [{"t": "Stepper", "u": "https://ca.physitrack.com/home-exercise-video/stairmaster%252fstep-mill"}]};
+const FREE_PT = {"pronecurl": [{"t": "Beinbeuger liegend, am Kabelzug (ähnlich)", "u": "https://musclewiki.com/de-de/exercise/cable-single-leg-laying-leg-curl", "src": "MuscleWiki"}], "glute": [{"t": "Kickback-Maschine (ähnlich)", "u": "https://musclewiki.com/de-de/exercise/machine-glute-kickback", "src": "MuscleWiki"}], "abductor": [{"t": "Abduktor", "u": "https://musclewiki.com/de-de/exercise/machine-hip-abduction", "src": "MuscleWiki"}], "adductor": [{"t": "Adduktor", "u": "https://musclewiki.com/de-de/exercise/machine-hip-adduction", "src": "MuscleWiki"}], "multihip": [{"t": "Hüft-Kickback-Maschine (ähnlich)", "u": "https://musclewiki.com/de-de/exercise/machine-hip-and-glute-kickback", "src": "MuscleWiki"}], "calfm": [{"t": "Wadenheben stehend am Gerät", "u": "https://musclewiki.com/de-de/exercise/machine-standing-calf-raises", "src": "MuscleWiki"}, {"t": "Wadenheben sitzend am Gerät", "u": "https://musclewiki.com/de-de/exercise/machine-seated-calf-raises", "src": "MuscleWiki"}], "chestpress": [{"t": "Brustpresse", "u": "https://musclewiki.com/de-de/exercise/machine-chest-press", "src": "MuscleWiki"}], "pectoral": [{"t": "Butterfly", "u": "https://musclewiki.com/de-de/exercise/machine-pec-fly", "src": "MuscleWiki"}], "latmachine": [{"t": "Latzug", "u": "https://musclewiki.com/de-de/exercise/machine-pulldown", "src": "MuscleWiki"}], "vertical": [{"t": "Latzug mit neutralem Griff (ähnlich)", "u": "https://musclewiki.com/de-de/exercise/neutral-pulldown", "src": "MuscleWiki"}], "lowrow": [{"t": "Rudern am Gerät, neutraler Griff", "u": "https://musclewiki.com/de-de/exercise/machine-neutral-row", "src": "MuscleWiki"}], "upperback": [{"t": "Rudern für hintere Schultern (ähnlich)", "u": "https://musclewiki.com/de-de/exercise/machine-rear-deltoid-row", "src": "MuscleWiki"}], "lowerback": [{"t": "Rückenstrecker", "u": "https://musclewiki.com/de-de/exercise/machine-back-extension", "src": "MuscleWiki"}], "shoulderpress": [{"t": "Schulterpresse", "u": "https://musclewiki.com/de-de/exercise/machine-overhand-overhead-press", "src": "MuscleWiki"}], "delts": [{"t": "Ersatz: Seitheben am Kabelzug", "u": "https://musclewiki.com/de-de/exercise/cable-low-single-arm-lateral-raise", "src": "MuscleWiki"}], "reversefly": [{"t": "Reverse Butterfly", "u": "https://musclewiki.com/de-de/exercise/machine-reverse-fly", "src": "MuscleWiki"}], "armcurl": [{"t": "Bizeps-Curl am Gerät", "u": "https://musclewiki.com/de-de/exercise/machine-bicep-curl", "src": "MuscleWiki"}], "armext": [{"t": "Trizepsmaschine über Kopf", "u": "https://musclewiki.com/de-de/exercise/machine-overhead-tricep-extension", "src": "MuscleWiki"}, {"t": "Trizepsdrücken am Gerät", "u": "https://musclewiki.com/de-de/exercise/machine-tricep-pushdown", "src": "MuscleWiki"}], "abcrunch": [{"t": "Bauchmaschine", "u": "https://musclewiki.com/de-de/exercise/machine-crunch", "src": "MuscleWiki"}], "totalab": [{"t": "Bauchmaschine (ähnlich)", "u": "https://musclewiki.com/de-de/exercise/machine-crunch", "src": "MuscleWiki"}], "plank": [{"t": "Unterarmstütz", "u": "https://musclewiki.com/de-de/exercise/forearm-plank", "src": "MuscleWiki"}], "bbsquat": [{"t": "Kniebeuge mit Langhantel", "u": "https://musclewiki.com/de-de/exercise/barbell-squat", "src": "MuscleWiki"}], "bench": [{"t": "Bankdrücken", "u": "https://musclewiki.com/de-de/exercise/barbell-bench-press", "src": "MuscleWiki"}], "deadlift": [{"t": "Kreuzheben", "u": "https://musclewiki.com/de-de/exercise/barbell-deadlift", "src": "MuscleWiki"}], "dbrow": [{"t": "Rudern einarmig mit Kurzhantel", "u": "https://musclewiki.com/de-de/exercise/dumbbell-single-arm-row", "src": "MuscleWiki"}], "pullup": [{"t": "Klimmzüge", "u": "https://musclewiki.com/de-de/exercise/pull-ups", "src": "MuscleWiki"}, {"t": "Klimmzüge mit Unterstützung am Gerät", "u": "https://musclewiki.com/de-de/exercise/machine-assisted-narrow-pull-up", "src": "MuscleWiki"}], "pushup": [{"t": "Liegestütze", "u": "https://musclewiki.com/de-de/exercise/push-up", "src": "MuscleWiki"}], "treadmill": [{"t": "Gehen am Laufband", "u": "https://musclewiki.com/de-de/exercise/treadmill-walk", "src": "MuscleWiki"}], "bike": [{"t": "Ergometer", "u": "https://musclewiki.com/de-de/exercise/stationary-bike", "src": "MuscleWiki"}], "cross": [{"t": "Crosstrainer", "u": "https://musclewiki.com/de-de/exercise/elliptical", "src": "MuscleWiki"}], "rower": [{"t": "Rudergerät", "u": "https://musclewiki.com/de-de/exercise/cardio-row-erg-rower", "src": "MuscleWiki"}], "stairs": [{"t": "Stepper", "u": "https://musclewiki.com/de-de/exercise/stair-climber", "src": "MuscleWiki"}], "rotary": [{"t": "Rumpfrotation am Gerät", "u": "https://us.physitrack.com/home-exercise-video/seated-trunk-rotations-in-machine", "limited": true}]};
 function freeInfo(d){
   if (EX[d.k] && EX[d.k].how) return { how:EX[d.k].how, cues:EX[d.k].cues, feel:EX[d.k].feel, yt:YT[d.k], videos:EX[d.k].videos || [] };
   const i = FREE_INFO[d.k];
@@ -1072,9 +1082,10 @@ function freeInfo(d){
 function freeInfoBlock(d, x){
   const i = freeInfo(d);
   const q = d.named && x.label ? x.label + ' Kabelzug richtig' : i.yt;
-  const vids = i.videos.map(v => `<a class="vid" href="${v.u}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(v.t)}<span class="meta">Video bei ${v.src || PT}, auf Englisch</span></span></a>`).join('')
+  const vids = i.videos.map(vidLink).join('')
     + `<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span class="play">▶</span><span>Videos auf YouTube<span class="meta">Suche: ${esc(q)}</span></span></a>`;
-  return `<details class="info"><summary>${i.how ? 'Ausführung, worauf achten, Video' : 'Video'}</summary>
+  const key = 'f:' + d.k;
+  return `<details class="info" data-info="${key}" ${infoOpen(key, false) ? 'open' : ''}><summary>${i.how ? 'Ausführung, worauf achten, Video' : 'Video'}</summary>
     ${i.how ? `<p>${esc(i.how)}</p><h3>Worauf achten</h3><ul>${i.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul><h3>Spüren solltest du es</h3><p>${esc(i.feel)}</p>` : ''}
     <div class="vids">${vids}</div>
     ${i.how ? '<p class="meta">Allgemeine Hinweise. Im Zweifel die Anleitung am Gerät oder vom Trainer vor Ort beachten.</p>' : ''}
@@ -1088,7 +1099,7 @@ function renderFree(s){
   h += s.free.map((x, xi) => {
     const d = freeDef(x.k), prev = lastFree(x.k, s.id);
     const allDone = x.sets.length && x.sets.every(z => z.done);
-    return `<div class="card excard ${allDone ? 'done' : ''}">
+    return `<div class="card excard ${allDone ? 'done' : ''}" id="fx${xi}">
       <div class="top"><span class="tag">${esc(d.g)}${d.tg ? ` · ${esc(d.tg)}` : ''}</span>
         <button class="link danger" style="padding:0" data-act="frem" data-x="${xi}">Entfernen</button></div>
       <div class="name" style="margin-top:6px">${esc(freeName(d, x))}</div>
@@ -1114,7 +1125,7 @@ function renderFree(s){
 function freePicker(){
   const q = freeQuery.trim().toLowerCase();
   const items = freeCatalog().filter(c => !q || (c.n + ' ' + (c.tg || '')).toLowerCase().includes(q));
-  let h = `<section class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><h2>Übung wählen</h2><button class="link" style="padding:0" data-act="fpickclose">Schließen</button></div>
+  let h = `<section class="card" id="fpicker"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><h2>Übung wählen</h2><button class="link" style="padding:0" data-act="fpickclose">Schließen</button></div>
     <input class="txtload" style="width:100%;margin:10px 0" data-ffield="query" value="${esc(freeQuery)}" placeholder="Suchen, z. B. Latzug oder Chest">`;
   FREE_GROUPS.forEach(g => {
     const list = items.filter(c => c.g === g); if (!list.length) return;
@@ -1138,9 +1149,9 @@ document.addEventListener('click', e => {
   if (!s || s.unit !== 'F' || !act.startsWith('f') || ['feel','finish'].includes(act)) return;
   const x = s.free[+b.dataset.x], si = +b.dataset.s, d = x ? freeDef(x.k) : null;
   switch (act){
-    case 'fpick': freePick = true; freeQuery = ''; freeNew = false; break;
+    case 'fpick': freePick = true; freeQuery = ''; freeNew = false; scrollToEl = '#fpicker'; break;
     case 'fpickclose': freePick = false; freeNew = false; break;
-    case 'fchoose': addFree(s, b.dataset.k); freePick = false; freeQuery = ''; freeNew = false; break;
+    case 'fchoose': addFree(s, b.dataset.k); freePick = false; freeQuery = ''; freeNew = false; infoState['f:' + b.dataset.k] = false; scrollToEl = '#fx' + (s.free.length - 1); break;
     case 'fnew': freeNew = true; break;
     case 'fnewtype': data.prefs.newType = b.dataset.v; { const n = document.getElementById('fnewName'); if (n) freeQuery = n.value; } break;
     case 'fnewsave': {
@@ -1148,7 +1159,7 @@ document.addEventListener('click', e => {
       if (!name){ setStatus('Bitte einen Namen eingeben.'); return; }
       const key = 'c_' + uid();
       data.prefs.customEx = [...(data.prefs.customEx || []), { k:key, n:name, tg:'', t:data.prefs.newType || 'machine' }];
-      addFree(s, key); freePick = false; freeNew = false; freeQuery = ''; break;
+      addFree(s, key); freePick = false; freeNew = false; freeQuery = ''; scrollToEl = '#fx' + (s.free.length - 1); break;
     }
     case 'frem': s.free.splice(+b.dataset.x, 1); break;
     case 'finc': case 'fdec': {
@@ -1205,7 +1216,8 @@ document.addEventListener('change', e => {
   save(); render();
 });
 document.addEventListener('toggle', e => {
-  const d = e.target; if (!d.dataset || !d.dataset.id) return;
+  const d = e.target; if (d.dataset && d.dataset.info) return;
+  if (!d.dataset || !d.dataset.id) return;
   d.open ? openIds.add(d.dataset.id) : openIds.delete(d.dataset.id);
 }, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && timer) updTimer(); keepAwake(); });
@@ -1214,15 +1226,23 @@ async function checkUpdate(manual){
   try{
     const r = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
     const t = await r.text(), m = t.match(/const APP_VERSION = '([^']+)'/);
+    const before = updateAvail;
     updateAvail = !!(m && m[1] !== APP_VERSION);
     if (manual) setStatus(updateAvail ? 'Neue Version gefunden.' : 'Du hast die aktuelle Version.');
-    render();
+    if (manual || before !== updateAvail) render();
   }catch(e){ if (manual) setStatus('Prüfen nicht möglich, bist du online?'); }
 }
 function loadNewest(){ location.replace(location.pathname + '?v=' + Date.now()); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveUi(); else checkUpdate(false); });
+// Nur vom Nutzer aufgeklappte/zugeklappte Anleitungen merken
+document.addEventListener('click', e => {
+  const sum = e.target.closest('details.info > summary'); if (!sum) return;
+  const d = sum.parentElement; infoState[d.dataset.info] = !d.open; saveUi();
+});
+window.addEventListener('pagehide', saveUi);
 (async () => {
   await loadData();
+  if (window.__restoreY && data.active) window.scrollTo(0, window.__restoreY);
   setTimeout(() => checkUpdate(false), 800);
   const last = data.sessions[data.sessions.length - 1];
   if (last){ startRounds = last.rounds || 2; startLoc = locOf(last); }
