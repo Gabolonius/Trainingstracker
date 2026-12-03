@@ -1015,6 +1015,62 @@ function freeLines(s){
   }).filter(Boolean);
 }
 
+// Anleitungen für das freie Training. Videos: YouTube-Suche (funktioniert immer), bei Plan-Übungen zusätzlich die geprüften Direktlinks.
+const MACHINE_SETUP = 'Gerät einstellen: Sitz bzw. Polster so, dass das arbeitende Gelenk auf Höhe der Drehachse liegt (meist rot markiert).';
+const FREE_INFO = {
+  glute:{ how:'Bauchlings bzw. kniend am Gerät, ein Fuß auf der Platte. Das Bein nach hinten oben wegdrücken, bis Hüfte gestreckt ist, langsam zurück.', cues:['Bewegung aus der Hüfte, nicht aus dem unteren Rücken','Kein Hohlkreuz am Ende der Bewegung','Becken bleibt gerade, dreht nicht auf'], feel:'Gesäß', yt:'Technogym Glute Press Anleitung' },
+  abductor:{ how:'Aufrecht sitzen, Polster außen an den Knien. Beine gegen den Widerstand auseinanderdrücken, kurz halten, langsam zurück.', cues:['Rücken an der Lehne','Gewicht nicht zurückfallen lassen','Bewegungsumfang so groß, wie es angenehm ist'], feel:'Seitliches Gesäß und Außenseite der Hüfte', yt:'Abduktor Maschine richtig ausführen' },
+  adductor:{ how:'Aufrecht sitzen, Polster innen an den Knien. Beine gegen den Widerstand zusammendrücken, langsam wieder öffnen.', cues:['Startposition nur so weit öffnen, dass es in der Leiste nicht zieht','Rücken an der Lehne','Langsam zurück'], feel:'Innenseite der Oberschenkel', yt:'Adduktor Maschine richtig ausführen' },
+  multihip:{ how:'Seitlich bzw. frontal zum Gerät stehen, Polster am Oberschenkel des Arbeitsbeins. Je nach Einstellung Bein seitlich, nach hinten, nach vorne oder nach innen führen.', cues:['Am Griff festhalten, Oberkörper aufrecht','Standbein leicht gebeugt','Becken ruhig halten, nicht mitschwingen'], feel:'Je nach Richtung Gesäß, Hüftbeuger oder Oberschenkelinnenseite', yt:'Multi Hip Maschine Anleitung' },
+  pronecurl:{ how:'Bauchlings auf die Bank, Polster knapp über den Fersen, Knie knapp über der Bankkante. Fersen Richtung Gesäß ziehen, langsam zurück.', cues:[MACHINE_SETUP,'Becken bleibt auf dem Polster','Kein Schwung, langsam zurück'], feel:'Rückseite der Oberschenkel', yt:'Beinbeuger liegend Maschine richtig' },
+  calfm:{ how:'Schultern unter das Polster bzw. Fußballen auf die Kante. Aus der tiefen Dehnung ganz auf die Zehenballen hochdrücken, kurz halten, langsam absenken.', cues:['Volle Bewegung, unten Dehnung, oben ganz hoch','Knie gestreckt, nicht durchgedrückt','Absenken langsamer als hochdrücken'], feel:'Wade', yt:'Wadenheben Maschine richtig' },
+  chestpress:{ how:'Sitz so einstellen, dass die Griffe etwa auf Brusthöhe sind. Griffe nach vorne drücken, ohne die Ellbogen ganz durchzustrecken, langsam zurück.', cues:['Schulterblätter leicht zusammen und nach unten','Rücken an der Lehne','Ellbogen etwas unter Schulterhöhe'], feel:'Brust, vordere Schulter, Trizeps', yt:'Brustpresse Maschine richtig ausführen' },
+  pectoral:{ how:'Aufrecht sitzen, Arme leicht gebeugt an den Griffen bzw. Polstern. Arme in einem Bogen vor der Brust zusammenführen, langsam öffnen.', cues:['Ellbogenwinkel bleibt gleich','Nur so weit öffnen, dass die Schulter nicht vorne zieht','Rücken an der Lehne'], feel:'Brust', yt:'Butterfly Maschine richtig ausführen' },
+  latmachine:{ how:'Oberschenkel unter dem Polster fixieren, Stange etwas breiter als schulterbreit greifen. Zur oberen Brust ziehen, langsam nach oben führen.', cues:['Brust raus, leicht nach hinten lehnen','Schulterblätter zuerst nach unten ziehen','Nicht hinter den Nacken ziehen, kein Schwung'], feel:'Breiter Rückenmuskel, Bizeps', yt:'Latzug richtig ausführen' },
+  vertical:{ how:'Sitz so einstellen, dass die Griffe gestreckt gerade erreichbar sind. Griffe nach unten zur Brust ziehen, langsam zurück.', cues:['Schultern nach unten, nicht zu den Ohren','Oberkörper aufrecht','Ellbogen führen die Bewegung'], feel:'Breiter Rückenmuskel, Bizeps', yt:'Technogym Vertical Traction Anleitung' },
+  lowrow:{ how:'Aufrecht sitzen, Brust am Polster bzw. Füße fest. Griffe zum Bauch ziehen, Schulterblätter zusammen, langsam zurück.', cues:['Rücken gerade, nicht nach hinten lehnen','Schultern bleiben tief','Am Ende kurz halten'], feel:'Mittlerer Rücken, hintere Schulter, Bizeps', yt:'Rudern sitzend Maschine richtig' },
+  upperback:{ how:'Brust ans Polster, Arme mit gebeugten Ellbogen an den Griffen. Ellbogen breit nach hinten ziehen, Schulterblätter zusammen, langsam zurück.', cues:['Brust bleibt am Polster','Nacken lang, Schultern tief','Kontrolliert zurück'], feel:'Oberer Rücken zwischen den Schulterblättern, hintere Schulter', yt:'Technogym Upper Back Anleitung' },
+  lowerback:{ how:'Sitzen, Polster am oberen Rücken, Füße fest. Oberkörper langsam nach hinten aufrichten bis knapp hinter die Senkrechte, kontrolliert zurück.', cues:['Leichtes Gewicht, sauber und langsam','Nicht ins Hohlkreuz überstrecken','Bauch leicht angespannt'], feel:'Unterer Rücken und Gesäß', yt:'Rückenstrecker Maschine richtig' },
+  shoulderpress:{ how:'Sitz so einstellen, dass die Griffe etwa auf Schulterhöhe sind. Griffe nach oben drücken, ohne die Ellbogen durchzustrecken, langsam ab.', cues:['Rücken an der Lehne, kein Hohlkreuz','Schultern nicht hochziehen','Unten nur bis Schulterhöhe'], feel:'Schultern, Trizeps', yt:'Schulterpresse Maschine richtig' },
+  delts:{ how:'Aufrecht sitzen, Polster außen an den Oberarmen. Arme seitlich bis Schulterhöhe heben, langsam senken.', cues:[MACHINE_SETUP,'Schultern tief, nicht zu den Ohren','Nur bis Schulterhöhe'], feel:'Seitliche Schulter', yt:'Seitheben Maschine richtig' },
+  reversefly:{ how:'Brust ans Polster, Arme gestreckt nach vorne an den Griffen. Arme in einem Bogen seitlich nach hinten führen, langsam zurück.', cues:['Ellbogen leicht gebeugt, Winkel bleibt gleich','Schultern tief','Kein Schwung'], feel:'Hintere Schulter, oberer Rücken', yt:'Reverse Butterfly Maschine richtig' },
+  armcurl:{ how:'Oberarme flach aufs Polster, Ellbogen auf Höhe der Drehachse. Griffe zu den Schultern beugen, langsam ganz strecken.', cues:[MACHINE_SETUP,'Oberarme bleiben am Polster','Unten nicht fallen lassen'], feel:'Bizeps', yt:'Bizeps Curl Maschine richtig' },
+  armext:{ how:'Oberarme aufs Polster, Ellbogen auf Höhe der Drehachse. Unterarme gegen den Widerstand strecken, langsam zurück.', cues:[MACHINE_SETUP,'Oberarme bleiben am Polster','Kontrolliert zurück'], feel:'Trizeps (Rückseite Oberarm)', yt:'Trizeps Maschine richtig' },
+  abcrunch:{ how:'Sitzen, Griffe bzw. Polster an Brust oder über den Schultern. Oberkörper einrollen, als würdest du die Rippen zum Becken bringen, langsam zurück.', cues:['Einrollen statt nach vorne kippen','Nicht mit den Armen ziehen','Ausatmen beim Einrollen'], feel:'Gerader Bauchmuskel', yt:'Bauchmaschine richtig ausführen' },
+  totalab:{ how:'Sitzen, Oberkörper und Beine bewegen sich aufeinander zu. Langsam einrollen und kontrolliert wieder öffnen.', cues:['Bauch steuert die Bewegung, nicht die Arme','Langsam, ohne Schwung','Ausatmen beim Einrollen'], feel:'Bauch', yt:'Technogym Total Abdominal Anleitung' },
+  rotary:{ how:'Sitzen, Beine fixiert, Oberkörper am Polster. Oberkörper gegen den Widerstand zur Seite drehen, langsam zurück. Beide Seiten trainieren.', cues:['Leichtes Gewicht, kleine kontrollierte Bewegung','Becken bleibt ruhig','Aufrecht bleiben'], feel:'Seitliche Bauchmuskeln', yt:'Rumpfrotation Maschine richtig' },
+  plank:{ how:'Unterarme unter den Schultern, Körper von Kopf bis Fersen gerade. Position halten und ruhig weiteratmen.', cues:['Gesäß weder hoch noch durchhängend','Bauch und Gesäß angespannt','Blick zum Boden, Nacken lang'], feel:'Bauch und ganzer Rumpf', yt:'Plank richtig ausführen' },
+  cable:{ how:'Rollenhöhe und Griff passend zur Übung einstellen, z. B. Face Pull, Trizepsdrücken oder Kabelrudern. Stabil stehen und kontrolliert ziehen bzw. drücken.', cues:['Rumpf stabil, Knie leicht gebeugt','Gewicht nie zurückschnalzen lassen','Für die Übung im Feld „Übung“ den Namen eintragen'], feel:'Je nach Übung', yt:'Kabelzug Übungen Anleitung' },
+  bbsquat:{ how:'Stange auf dem oberen Rücken, Füße etwa schulterbreit. Hüfte nach hinten und unten, Knie über die Zehen, dann wieder aufstehen. Am besten im Rack mit Sicherheitsablagen.', cues:['Rücken gerade, Brust aufrecht','Knie zeigen in Richtung Zehen','Fersen am Boden','So tief, wie es sauber geht'], feel:'Vordere Oberschenkel, Gesäß', yt:'Kniebeuge Langhantel richtig' },
+  bench:{ how:'Auf der Bank liegen, Füße fest am Boden, Stange etwas breiter als schulterbreit. Kontrolliert zur unteren Brust senken und hochdrücken. Mit Sicherheitsablagen oder Partner.', cues:['Schulterblätter zusammen und nach unten','Ellbogen etwa 45° vom Körper','Gesäß bleibt auf der Bank'], feel:'Brust, vordere Schulter, Trizeps', yt:'Bankdrücken richtig ausführen' },
+  deadlift:{ how:'Stange über der Fußmitte, hüftbreit stehen. Mit geradem Rücken greifen, Stange nah am Körper aus Beinen und Hüfte hochziehen, kontrolliert ablegen.', cues:['Rücken bleibt gerade, kein Rundrücken','Stange nah am Körper','Oben aufrichten, nicht nach hinten lehnen'], feel:'Gesäß, Rückseite der Oberschenkel, Rückenstrecker', yt:'Kreuzheben richtig ausführen' },
+  dbrow:{ how:'Eine Hand und ein Knie auf der Bank, Rücken waagrecht. Hantel zur Hüfte ziehen, langsam ablassen. Beide Seiten.', cues:['Rücken gerade, nicht verdrehen','Ellbogen nah am Körper','Schulter nicht hochziehen'], feel:'Breiter Rückenmuskel, mittlerer Rücken', yt:'Rudern Kurzhantel einarmig richtig' },
+  pullup:{ how:'Stange etwas breiter als schulterbreit greifen, aus dem Hang hochziehen, bis das Kinn über der Stange ist, langsam ablassen. Erleichterung mit Band oder Gegengewicht-Gerät.', cues:['Schulterblätter zuerst nach unten ziehen','Kein Schwung','Unten fast ganz strecken'], feel:'Breiter Rückenmuskel, Bizeps', yt:'Klimmzüge richtig lernen' },
+  pushup:{ how:'Hände etwas breiter als schulterbreit, Körper gerade. Brust Richtung Boden senken und hochdrücken. Leichter mit Knien am Boden oder Händen erhöht.', cues:['Körper bleibt eine Linie','Ellbogen etwa 45° vom Körper','Bauch und Gesäß angespannt'], feel:'Brust, Trizeps, Rumpf', yt:'Liegestütze richtig ausführen' },
+  treadmill:{ how:'Langsam starten, dann Tempo und ggf. Steigung anpassen. Zum Aufwärmen locker, sonst nach Gefühl.', cues:['Nicht an den Griffen festhalten','Aufrecht, natürlicher Schritt','Sicherheitsclip befestigen'], feel:'Puls und Atmung erhöht', yt:'Laufband richtig benutzen' },
+  bike:{ how:'Sattel so hoch, dass das Bein unten fast gestreckt ist. Widerstand so wählen, dass du gleichmäßig treten kannst.', cues:['Knie zeigen nach vorne','Oberkörper locker','Trittfrequenz etwa 70–90 pro Minute'], feel:'Oberschenkel, Puls erhöht', yt:'Ergometer richtig einstellen' },
+  cross:{ how:'Aufrecht stehen, Arme und Beine gegengleich bewegen. Widerstand nach Gefühl.', cues:['Ganzer Fuß bleibt auf dem Pedal','Aufrecht, nicht nach vorne lehnen','Gleichmäßig atmen'], feel:'Ganzer Körper, Puls erhöht', yt:'Crosstrainer richtig benutzen' },
+  rower:{ how:'Reihenfolge Beine – Oberkörper – Arme beim Zug, umgekehrt zurück. Füße fest in den Schlaufen.', cues:['Kraft kommt aus den Beinen','Rücken gerade','Griff zum unteren Brustbein ziehen'], feel:'Beine, Rücken, Arme, Puls erhöht', yt:'Rudergerät richtige Technik' },
+  stairs:{ how:'Aufrecht steigen, ganzen Fuß aufsetzen. Tempo nach Gefühl.', cues:['Nicht auf die Griffe stützen','Aufrecht bleiben','Gleichmäßiger Rhythmus'], feel:'Gesäß, Oberschenkel, Puls erhöht', yt:'Stepper richtig benutzen' }
+};
+function freeInfo(d){
+  if (EX[d.k] && EX[d.k].how) return { how:EX[d.k].how, cues:EX[d.k].cues, feel:EX[d.k].feel, yt:YT[d.k], videos:EX[d.k].videos || [] };
+  const i = FREE_INFO[d.k];
+  if (i) return { ...i, videos:[] };
+  return { how:'', cues:[], feel:'', yt:d.n + ' richtig ausführen', videos:[] };
+}
+function freeInfoBlock(d, x){
+  const i = freeInfo(d);
+  const q = d.named && x.label ? x.label + ' Kabelzug richtig' : i.yt;
+  const vids = i.videos.map(v => `<a class="vid" href="${v.u}" target="_blank" rel="noopener"><span class="play">▶</span><span>${esc(v.t)}<span class="meta">Video bei ${v.src || PT}, auf Englisch</span></span></a>`).join('')
+    + `<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span class="play">▶</span><span>Videos auf YouTube<span class="meta">Suche: ${esc(q)}</span></span></a>`;
+  return `<details class="info"><summary>${i.how ? 'Ausführung, worauf achten, Video' : 'Video'}</summary>
+    ${i.how ? `<p>${esc(i.how)}</p><h3>Worauf achten</h3><ul>${i.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul><h3>Spüren solltest du es</h3><p>${esc(i.feel)}</p>` : ''}
+    <div class="vids">${vids}</div>
+    ${i.how ? '<p class="meta">Allgemeine Hinweise. Im Zweifel die Anleitung am Gerät oder vom Trainer vor Ort beachten.</p>' : ''}
+  </details>`;
+}
+
 function renderFree(s){
   let h = `<header class="sess-head"><div class="letter-sm" aria-hidden="true">F</div>
     <div class="grow"><h1>Freies Training</h1><p class="meta" style="margin:0">${fmtDate(s.date)}, ${LOC[locOf(s)]}</p></div></header>`;
@@ -1036,6 +1092,7 @@ function renderFree(s){
         <button class="check sm" data-act="fdone" data-x="${xi}" data-s="${si}" aria-pressed="${z.done}" aria-label="Satz erledigt">✓</button>
       </div>`).join('')}
       ${d.t === 'cardio' ? '' : `<div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" data-act="fadd" data-x="${xi}">+ Satz</button>${x.sets.length > 1 ? `<button class="btn ghost" data-act="fpop" data-x="${xi}">− Satz</button>` : ''}</div>`}
+      ${freeInfoBlock(d, x)}
     </div>`;
   }).join('');
   if (freePick) h += freePicker();
@@ -1115,7 +1172,7 @@ document.addEventListener('input', e => {
   if (f === 'load'){ const si = +e.target.dataset.s; x.sets[si].load = e.target.value; x.sets.slice(si + 1).forEach(n => { if (!n.done) n.load = e.target.value; }); }
   save();
 });
-document.addEventListener('change', e => { if (e.target.dataset.ffield === 'load') render(); });
+document.addEventListener('change', e => { if (['load','label'].includes(e.target.dataset.ffield)) render(); });
 
 document.addEventListener('input', e => {
   const f = e.target.dataset.field, s = data.active; if (!f || !s) return;
