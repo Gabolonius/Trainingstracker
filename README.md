@@ -6,6 +6,7 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 
 ## Was die App kann
 
+### Trainingsplan
 - **Zwei Einheiten im Wechsel (A und B):** Die App schlägt jeweils die nächste Einheit vor.
 - **Ort wählbar (Daheim oder Studio):** Geräteübungen erscheinen nur im Studio. Gewichte und Werte werden pro Ort getrennt geführt.
 - **Seitenansicht:** Jede Übung hat eine eigene Seite zum Durchblättern. Alternativ gibt es eine Listenansicht mit allen Übungen.
@@ -15,7 +16,18 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **Timer:** Es gibt Timer fürs Aufwärmen, für Übungen auf Zeit (z. B. Einbeinstand, links und rechts) und für die Pausen.
 - **Infos zu jeder Übung:** Ausführung, worauf zu achten ist, welche Muskeln arbeiten, sowie Links zu kurzen Videos und eine YouTube-Suche.
 - **Schmerz-Vermerk während des Trainings** und eine Bewertung am Ende auf 5-stufigen Skalen.
+
+### Freies Training
+- **Training ohne Plan:** Geräte und Übungen frei auswählen und dokumentieren. Zählt nicht für den A/B-Wechsel.
+- **Geräteliste:** Sortiert nach Muskelgruppen, mit Suche. Als Vorlage dienen die gängigen Technogym-Geräte (Selection-Linie), dazu Kabelzug, Freihantel-Übungen und Cardio-Geräte. Fehlende Übungen lassen sich als eigene Übung anlegen und bleiben gespeichert.
+- **Eingabe:** Pro Satz Wiederholungen und Gewicht in einer Zeile, Sätze hinzufügen oder entfernen. Bei Cardio Dauer und Strecke.
+- **Vom letzten Mal:** Satzanzahl, Wiederholungen und Gewicht werden beim nächsten Mal übernommen.
+- **Anleitung und Video** zu jedem Gerät, wie im Trainingsplan.
+
+### Allgemein
 - **Verlauf:** Alle Einheiten mit einer Zusammenfassung zum Kopieren, etwa für die Physiotherapie.
+- **Bildschirm bleibt an,** solange eine Einheit offen ist (sofern das Gerät es unterstützt).
+- **Aufgeklappte Anleitungen und Scrollposition bleiben erhalten,** auch wenn man kurz ein Video im Browser öffnet und zurückkehrt.
 
 ## Am iPhone einrichten
 
@@ -46,14 +58,18 @@ Empfehlung: etwa alle ein bis zwei Wochen ein Backup machen, und auf jeden Fall 
 
 Neue Versionen ersetzen einfach `index.html` in diesem Repository. GitHub Pages veröffentlicht sie automatisch nach ein bis zwei Minuten. Die gespeicherten Daten bleiben erhalten, solange die Adresse gleich bleibt.
 
+Die App prüft beim Öffnen selbst, ob es eine neuere Version gibt, und zeigt dann auf der Startseite **„Jetzt aktualisieren“**. Unter **Verlauf → Sicherung** stehen außerdem die aktuelle Versionsnummer und der Knopf **„Nach Update suchen“**. Das ist nötig, weil Web-Apps am iPhone-Home-Bildschirm oft eine zwischengespeicherte alte Version anzeigen.
+
 Worauf man achten sollte:
 - Vor dem Update eine offene Einheit abschließen.
-- Falls noch die alte Version erscheint, die App ganz schließen und neu öffnen. GitHub Pages speichert Seiten einige Minuten zwischen.
 - Das Icon **nicht** löschen und neu anlegen, sonst sind die Daten weg.
+- Falls eine sehr alte Version (vor der Update-Prüfung) hängen bleibt: Backup erstellen, Backup in Safari testweise wiederherstellen, erst dann das Icon löschen, neu hinzufügen und das Backup einspielen.
 
 ## Videos
 
-Die verlinkten Übungsvideos stammen von [Physitrack](https://www.physitrack.com/) und [Sweat](https://sweat.com/exercises). Sie sind auf Englisch und gehören den jeweiligen Anbietern. Die App verlinkt sie nur.
+Die verlinkten Übungsvideos stammen hauptsächlich von [MuscleWiki](https://musclewiki.com/de-de/): kostenlos, ohne Anmeldung, mit kurzen Clips von vorne und von der Seite und einer Anleitung auf Deutsch. Wo es dort keine passende Übung gibt, verlinkt die App [Physitrack](https://www.physitrack.com/). Physitrack zeigt ohne Abo nur 5 Videos pro Monat, darauf weist die App bei diesen Links hin. Zusätzlich gibt es bei jeder Übung eine YouTube-Suche.
+
+Die Videos gehören den jeweiligen Anbietern, die App verlinkt sie nur.
 
 ## Hinweis
 
