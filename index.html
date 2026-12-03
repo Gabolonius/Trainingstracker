@@ -193,7 +193,7 @@ input[type=file]{display:none}
 
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-03f';
+const APP_VERSION = '2026-12-03g';
 let updateAvail = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -214,70 +214,70 @@ const EX = {
     how:'Rücken an die Lehne, Füße hüftbreit in der Mitte der Platte. Langsam beugen, dann wieder wegdrücken.',
     cues:['Knie zeigen in Richtung Zehen und fallen nicht nach innen','Knie oben nicht ganz durchdrücken','Unterer Rücken bleibt an der Lehne, Gesäß hebt nicht ab','Langsam zurück, nicht fallen lassen'],
     feel:'Vordere Oberschenkel (Quadrizeps) und Gesäß',
-    videos:[{t:'Beinpresse', u:'https://musclewiki.com/de-de/exercise/machine-leg-press', src:'MuscleWiki'}] },
+    videos:[{t:'Beinpresse: Schritt-für-Schritt', u:'https://www.youtube.com/watch?v=JiHgm-Jbg8c', src:'YouTube', ch:'Holmes Place'}] },
   squat: { tools:true, name:'Squats', hint:'Band um die Knie, Gewicht vor dem Körper', load:'kg',
     how:'Band knapp über den Knien, Füße etwa schulterbreit. Gewicht nah vor der Brust halten, Hüfte nach hinten schieben, als würdest du dich auf einen Stuhl setzen, dann wieder aufstehen.',
     cues:['Knie aktiv gegen das Band nach außen drücken, sie zeigen über die Zehen','Fersen bleiben am Boden','Oberkörper aufrecht, Gewicht bleibt nah am Körper','So tief, wie es sauber und schmerzfrei geht'],
     feel:'Vordere Oberschenkel und Gesäß, durch das Band auch seitlich am Gesäß',
-    videos:[{t:'Squat mit Miniband um die Knie', u:'https://musclewiki.com/de-de/exercise/mini-band-squat', src:'MuscleWiki'},{t:'Goblet-Squat: Kettlebell vor der Brust', u:'https://musclewiki.com/de-de/exercise/kettlebell-goblet-squat', src:'MuscleWiki'}] },
+    videos:[{t:'Kniebeuge mit Miniband', u:'https://www.youtube.com/watch?v=wHU3xyKhzF8', src:'YouTube', ch:'iMpuls'},{t:'Goblet Squats: Gewicht vor der Brust', u:'https://www.youtube.com/watch?v=YQmeOlq5HM0', src:'YouTube', ch:'Holmes Place'}] },
   rdl: { tools:true, name:'RDL', hint:'Kreuzheben mit gestreckten Beinen', load:'kg', perSideWith:['Kurzhantel'], defLoad:'4', defTool:'Kurzhantel', home:{ load:'10', tool:'Kettlebell' },
     how:'Hüftbreit stehen, Knie leicht gebeugt und so lassen. Hüfte nach hinten schieben und den Oberkörper nach vorne neigen, das Gewicht gleitet nah an den Beinen nach unten. Dann Hüfte nach vorne schieben und aufrichten.',
     cues:['Rücken bleibt gerade, kein Rundrücken','Die Bewegung kommt aus der Hüfte, nicht aus den Knien','Nur so tief, wie der Rücken gerade bleibt, meist etwa bis unters Knie','Oben Gesäß anspannen, nicht ins Hohlkreuz lehnen'],
     feel:'Rückseite der Oberschenkel und Gesäß, nicht im unteren Rücken',
-    videos:[{t:'RDL mit Kettlebell', u:'https://musclewiki.com/de-de/exercise/kettlebell-romanian-deadlift', src:'MuscleWiki'}] },
+    videos:[{t:'Rumänisches Kreuzheben mit Kettlebell', u:'https://www.youtube.com/watch?v=gPfeX00wtvU', src:'YouTube', ch:'Elliott Upton'}] },
   calf: { tools:true, name:'Wadenheben', load:'kg', variants:['beidbeinig','beidbeinig hoch, einbeinig runter','einbeinig'],
     how:'Aufrecht stehen, mit einer Hand an der Wand festhalten. Langsam auf die Zehenballen hochdrücken, oben kurz halten und in 2–3 Sekunden wieder absenken.',
     cues:['Ganz nach oben kommen, die ganze Bewegung nutzen','Gewicht über Großzehe und zweiter Zehe, das Sprunggelenk kippt nicht nach außen','Absenken langsamer als hochdrücken','Knie gestreckt, aber nicht durchgedrückt'],
     feel:'Wade',
     videosBy:{
-      'beidbeinig':[{t:'Wadenheben beidbeinig', u:'https://musclewiki.com/de-de/exercise/calf-raise-1b-bilateral-floor', src:'MuscleWiki'}],
-      'beidbeinig hoch, einbeinig runter':[{t:'Beidbeinig hoch, einbeinig langsam runter', u:'https://musclewiki.com/de-de/exercise/calf-raise-2a-eccentric-unilateral-floor', src:'MuscleWiki'}],
-      'einbeinig':[{t:'Wadenheben einbeinig', u:'https://musclewiki.com/de-de/exercise/calf-raise-2b-unilateral-floor', src:'MuscleWiki'}] } },
+      'beidbeinig':[{t:'Wadenheben richtig', u:'https://www.youtube.com/watch?v=koTee4IJ82E', src:'YouTube', ch:'Physio On'}],
+      'beidbeinig hoch, einbeinig runter':[{t:'Exzentrisches Wadenheben einbeinig', u:'https://www.youtube.com/watch?v=Sb6ruNV1X_E', src:'YouTube', ch:'endogap Klinik'}],
+      'einbeinig':[{t:'Einbeiniges Wadenheben', u:'https://www.youtube.com/watch?v=lfyTq8ir2us', src:'YouTube', ch:'Lumedis'}] } },
   pallof: { name:'Pallof Press', side:true, load:'Band/kg', text:true,
     how:'Band auf Brust- bis Bauchnabelhöhe befestigen und seitlich dazu stehen. Griff mit beiden Händen an die Brust, Arme gerade nach vorne strecken, kurz halten und zurück.',
     cues:['Oberkörper und Becken drehen nicht zum Band hin','Knie leicht gebeugt, Bauch und Gesäß angespannt','Vorne 1–2 Sekunden halten, dort ist es am schwersten','Abstand so wählen, dass das Band auch am Anfang Spannung hat'],
     feel:'Seitliche Bauchmuskeln und der ganze Rumpf',
-    videos:[{t:'Pallof Press mit Band', u:'https://musclewiki.com/de-de/exercise/band-pallof-press', src:'MuscleWiki'}] },
+    videos:[{t:'Pallof Press: Ausführung und Anatomie', u:'https://www.youtube.com/watch?v=TyknsCFvJNQ', src:'YouTube', ch:'Fitness Einfach Erklärt'}] },
   foot: { name:'Fuß nach außen gegen Theraband', side:true, load:'Band', text:true,
     how:'Im Sitzen das Band um den Vorfuß legen und gegen die Zugrichtung nach außen spannen. Den Fuß aus dem Sprunggelenk nach außen drehen und langsam zurückführen.',
     cues:['Nur das Sprunggelenk bewegt sich, Unterschenkel und Knie bleiben ruhig','Die Fußaußenkante führt die Bewegung','Langsam zurück, das Band nicht zurückschnalzen lassen'],
     feel:'Außenseite des Unterschenkels (Wadenbeinmuskeln)',
-    videos:[{t:'Fuß nach außen drehen (ohne Band)', u:'https://musclewiki.com/de-de/exercise/eversions', src:'MuscleWiki'},{t:'Fuß gegen Band nach außen, im Sitzen', u:'https://us.physitrack.com/home-exercise-video/resisted-ankle-eversion', limited:true}] },
+    videos:[{t:'Füße nach außen drehen mit Theraband', u:'https://www.youtube.com/watch?v=Ip6AKNePK3k', src:'YouTube', ch:'Physio-Aktiv'}] },
   stand: { name:'Einbeinstand', side:true, time:true, mods:['Augen zu','weiche Unterlage'],
     how:'Auf einem Bein stehen, das andere leicht anheben. Wand oder Stuhl in Reichweite, vor allem mit geschlossenen Augen. Der Timer läuft erst links, dann rechts.',
     cues:['Standbein-Knie ganz leicht gebeugt, nicht durchgedrückt','Becken bleibt waagrecht','Fuß belastet Ferse, Groß- und Kleinzehenballen','Wackeln ist normal, das ist das Training'],
     feel:'Fuß, Sprunggelenk und seitliche Hüfte',
     videosBy:{
-      'base':[{t:'Einbeinstand', u:'https://musclewiki.com/de-de/exercise/bodyweight-single-leg-balance-stable', src:'MuscleWiki'}],
-      'Augen zu':[{t:'Einbeinstand', u:'https://musclewiki.com/de-de/exercise/bodyweight-single-leg-balance-stable', src:'MuscleWiki'},{t:'Einbeinstand mit geschlossenen Augen', u:'https://uk.physitrack.com/home-exercise-video/single-leg-stance-eyes-closed', limited:true}],
-      'weiche Unterlage':[{t:'Einbeinstand auf weicher Unterlage (Bosu)', u:'https://musclewiki.com/de-de/exercise/balance-3-single-leg-bosu-ball', src:'MuscleWiki'}] } },
+      'base':[{t:'Einbeinstand und stabile Beinachse', u:'https://www.youtube.com/watch?v=CAEl7PP-tsQ', src:'YouTube', ch:'Physiotherapie Lisa-Marie Sommer'}],
+      'Augen zu':[{t:'Einbeinstand mit geschlossenen Augen', u:'https://www.youtube.com/watch?v=Btx9YAnB-qk', src:'YouTube', ch:'ago sport'}],
+      'weiche Unterlage':[{t:'Einbeinstand auf weichem Untergrund', u:'https://www.youtube.com/watch?v=-lGS176XQGs', src:'YouTube', ch:'Gelenk-Klinik'}] } },
   legcurl: { name:'Leg Curls', machine:true, load:'kg',
     how:'Gerät so einstellen, dass das Kniegelenk auf Höhe der Drehachse liegt und das Polster knapp über der Ferse sitzt. Fersen Richtung Gesäß ziehen, langsam zurück.',
     cues:['Becken bleibt auf dem Polster bzw. an der Lehne','Kein Schwung','Langsam zurück, nicht fallen lassen'],
     feel:'Rückseite der Oberschenkel',
-    videos:[{t:'Beinbeuger sitzend', u:'https://musclewiki.com/de-de/exercise/machine-seated-leg-curl', src:'MuscleWiki'}] },
+    videos:[{t:'Beinbeuger sitzend: einstellen und ausführen', u:'https://www.youtube.com/watch?v=-it_EmIE-KY', src:'YouTube', ch:'Crimefood'}] },
   lunge: { tools:true, name:'Ausfallschritte nach vorne', side:true, load:'kg',
     how:'Großen Schritt nach vorne, beide Knie beugen, bis das hintere Knie knapp über dem Boden ist. Mit dem vorderen Fuß kräftig zurück in den Stand drücken.',
     cues:['Vorderes Knie zeigt über den Fuß, fällt nicht nach innen','Oberkörper aufrecht','Schritt lang genug, dass die vordere Ferse belastet bleibt','Kontrolliert landen, nicht in den Schritt fallen'],
     feel:'Vordere Oberschenkel und Gesäß des vorderen Beins',
-    videos:[{t:'Ausfallschritte nach vorne', u:'https://musclewiki.com/de-de/exercise/forward-lunge', src:'MuscleWiki'},{t:'Ausfallschritte mit Kurzhanteln', u:'https://musclewiki.com/de-de/exercise/dumbbell-forward-lunge', src:'MuscleWiki'}] },
+    videos:[{t:'Ausfallschritte: Schritt-für-Schritt', u:'https://www.youtube.com/watch?v=S2KTzL6o4gQ', src:'YouTube', ch:'Holmes Place'}] },
   bridge: { tools:true, name:'Bridges', hint:'Becken heben', load:'kg', variants:['beidbeinig','einbeinig'],
     how:'Auf dem Rücken liegen, Füße hüftbreit aufgestellt, Fersen nicht zu weit vom Gesäß. Gesäß anspannen und das Becken heben, bis Schultern, Hüfte und Knie eine Linie bilden. Langsam absenken.',
     cues:['Oben Gesäß fest anspannen, nicht ins Hohlkreuz drücken','Knie bleiben hüftbreit','Einbeinig: Becken bleibt waagrecht und kippt nicht ab'],
     feel:'Gesäß und Rückseite der Oberschenkel, nicht im unteren Rücken',
     videosBy:{
-      'beidbeinig':[{t:'Bridge beidbeinig', u:'https://musclewiki.com/de-de/exercise/glute-bridge', src:'MuscleWiki'}],
-      'einbeinig':[{t:'Bridge einbeinig', u:'https://musclewiki.com/de-de/exercise/single-leg-glute-bridge', src:'MuscleWiki'}] } },
+      'beidbeinig':[{t:'Die Brücke: 4 Varianten erklärt', u:'https://www.youtube.com/watch?v=UyOaLLT-Yh8', src:'YouTube', ch:'HNL Physiotherapie'}],
+      'einbeinig':[{t:'Becken heben, auch einbeinig', u:'https://www.youtube.com/watch?v=SDKFRKDPWFM', src:'YouTube', ch:'behandeln.de'}] } },
   lateral: { tools:true, name:'Seitheben', hint:'Arme seitlich heben', load:'kg', defLoad:'3', defTool:'Kurzhantel',
     how:'Aufrecht stehen, Hanteln seitlich neben dem Körper. Arme mit leicht gebeugten Ellbogen seitlich bis auf Schulterhöhe heben und langsam wieder senken.',
     cues:['Schultern bleiben tief, nicht zu den Ohren ziehen','Kein Schwung aus dem Oberkörper','Nur bis Schulterhöhe','Absenken langsam'],
     feel:'Seitliche Schulter (Deltamuskel)',
-    videos:[{t:'Seitheben mit Kurzhanteln', u:'https://musclewiki.com/de-de/exercise/dumbbell-lateral-raise', src:'MuscleWiki'}] },
+    videos:[{t:'Seitheben: Schritt-für-Schritt', u:'https://www.youtube.com/watch?v=l72Ux77xiGk', src:'YouTube', ch:'Holmes Place'}] },
   kneeext: { name:'Knee Extension', machine:true, load:'kg',
     how:'Gerät so einstellen, dass das Kniegelenk auf Höhe der Drehachse liegt und das Polster vorne über dem Sprunggelenk. Beine strecken, kurz halten, langsam zurück.',
     cues:['Rücken an der Lehne, Griffe festhalten','Oben kurz halten','Langsam zurück, nicht fallen lassen'],
     feel:'Vordere Oberschenkel',
-    videos:[{t:'Beinstrecker', u:'https://musclewiki.com/de-de/exercise/machine-leg-extension', src:'MuscleWiki'}] }
+    videos:[{t:'Beinstrecker: einstellen und ausführen', u:'https://www.youtube.com/watch?v=0GK-GJ6vKBs', src:'YouTube', ch:'Crimefood'}] }
 };
 const YT = {"legpress": "Beinpresse richtig ausführen", "squat": "Squat mit Miniband Knie Anleitung", "rdl": "Rumänisches Kreuzheben Kettlebell Anleitung", "calf": "Wadenheben richtig ausführen", "pallof": "Pallof Press Band Anleitung", "foot": "Fuß Eversion Theraband Übung", "stand": "Einbeinstand Gleichgewicht Übung", "legcurl": "Beinbeuger Maschine richtig", "lunge": "Ausfallschritt nach vorne richtig", "bridge": "Glute Bridge richtig ausführen", "lateral": "Seitheben Kurzhantel richtig", "kneeext": "Beinstrecker Maschine richtig"};
 const WARMUP = { how:'Locker treten mit leichtem Widerstand, sodass du dich noch gut unterhalten könntest. Gegen Ende darf es etwas zügiger werden.', feel:'Beine warm, Puls leicht erhöht' };
@@ -586,14 +586,8 @@ function videosFor(id, e){
 const MW_MP4 = {"balance-3-single-leg-bosu-ball": ["male-Recovery-balance-3-single-leg-bosu-ball-front.mp4", "male-Recovery-balance-3-single-leg-bosu-ball-side.mp4"], "band-pallof-press": ["male-Band-band-pallof-press-front.mp4", "male-Band-band-pallof-press-side.mp4"], "glute-bridge": ["male-Bodyweight-glute-bridge-front.mp4", "male-Bodyweight-glute-bridge-side.mp4"], "calf-raise-1b-bilateral-floor": ["male-Recovery-calf-raise-1b-bilateral-floor-front.mp4", "male-Recovery-calf-raise-1b-bilateral-floor-side.mp4"], "barbell-deadlift": ["male-Barbell-barbell-deadlift-front.mp4", "male-Barbell-barbell-deadlift-side.mp4"], "cable-low-single-arm-lateral-raise": ["male-Cables-cable-lateral-raise-front.mp4", "male-Cables-cable-lateral-raise-side.mp4"], "single-leg-glute-bridge": ["male-Bodyweight-single-leg-glute-bridge-front.mp4", "male-Bodyweight-single-leg-glute-bridge-side.mp4"], "dumbbell-lateral-raise": ["male-Dumbbells-dumbbell-lateral-raise-front.mp4", "male-Dumbbells-dumbbell-lateral-raise-side.mp4"], "machine-rear-deltoid-row": ["male-Machine-machine-rear-deltoid-row-front.mp4", "male-Machine-machine-rear-deltoid-row-side.mp4"], "stair-climber": ["male-Cardio-stair-climber-front.mp4", "male-Cardio-stair-climber-side.mp4"], "machine-chest-press": ["male-Machine-machine-chest-press-front.mp4", "male-Machine-machine-chest-press-side.mp4"], "machine-glute-kickback": ["male-Machine-machine-glute-kickback-front.mp4", "male-Machine-machine-glute-kickback-side.mp4"], "machine-back-extension": ["male-Machine-machine-back-extension-front.mp4", "male-Machine-machine-back-extension-side.mp4"], "machine-neutral-row": ["male-Machine-machine-neutral-row-front.mp4", "male-Machine-machine-neutral-row-side.mp4"], "barbell-bench-press": ["male-barbell-bench-press-front.mp4", "male-barbell-bench-press-side_KciuhbB.mp4"], "calf-raise-2a-eccentric-unilateral-floor": ["male-Recovery-calf-raise-2a-eccentric-unilateral-floor-front.mp4", "male-Recovery-calf-raise-2a-eccentric-unilateral-floor-side.mp4"], "cable-single-leg-laying-leg-curl": ["male-Cables-cable-single-leg-laying-leg-curl-front.mp4", "male-Cables-cable-single-leg-laying-leg-curl-side.mp4"], "machine-assisted-narrow-pull-up": ["male-Machine-machine-assisted-narrow-pull-up-front.mp4", "male-Machine-machine-assisted-narrow-pull-up-side.mp4"], "dumbbell-forward-lunge": ["male-Dumbbells-dumbbell-forward-lunge-front.mp4", "male-Dumbbells-dumbbell-forward-lunge-side.mp4"], "machine-seated-calf-raises": ["male-machine-seated-calf-raise-front.mp4", "male-machine-seated-calf-raise-side.mp4"], "dumbbell-single-arm-row": ["male-Dumbbells-dumbbell-single-arm-row-front.mp4", "male-Dumbbells-dumbbell-single-arm-row-side.mp4"], "barbell-squat": ["male-Barbell-barbell-squat-front.mp4", "male-Barbell-barbell-squat-side.mp4"], "machine-hip-adduction": ["male-Machine-machine-hip-adduction-front.mp4", "male-Machine-machine-hip-adduction-side.mp4"], "kettlebell-goblet-squat": ["male-Kettlebells-kettlebell-goblet-squat-front.mp4", "male-Kettlebells-kettlebell-goblet-squat-side.mp4"], "forward-lunge": ["male-bodyweight-forward-lunge-front_zb4K50d.mp4", "male-bodyweight-forward-lunge-side_4k0dfH0.mp4"], "neutral-pulldown": ["male-Machine-neutral-pulldown-front.mp4", "male-Machine-neutral-pulldown-side.mp4"], "calf-raise-2b-unilateral-floor": ["male-Recovery-calf-raise-2b-unilateral-floor-front.mp4", "male-Recovery-calf-raise-2b-unilateral-floor-side.mp4"], "machine-overhead-tricep-extension": ["male-Machine-machine-overhead-tricep-extension-front.mp4", "male-Machine-machine-overhead-tricep-extension-side.mp4"], "kettlebell-romanian-deadlift": ["male-Kettlebells-romanian-deadlift-front.mp4", "male-Kettlebells-romanian-deadlift-side.mp4"], "machine-tricep-pushdown": ["male-Machine-machine-tricep-pushdown-front.mp4", "male-Machine-machine-tricep-pushdown-side.mp4"], "machine-leg-extension": ["male-machine-leg-extension-front.mp4", "male-machine-leg-extension-side.mp4"], "machine-bicep-curl": ["male-Machine-machine-bicep-curl-front.mp4", "male-Machine-machine-bicep-curl-side.mp4"], "pull-ups": ["male-bodyweight-pullup-front.mp4", "male-bodyweight-pullup-side.mp4"], "machine-seated-leg-curl": ["male-Machine-machine-seated-leg-curl-front.mp4", "male-Machine-machine-seated-leg-curl-side.mp4"], "machine-pulldown": ["male-machine-pulldown-front.mp4", "male-machine-pulldown-side.mp4"], "machine-crunch": ["male-Machine-machine-crunch-front.mp4", "male-Machine-machine-crunch-side.mp4"], "machine-pec-fly": ["male-Machine-machine-pec-fly-front.mp4", "male-Machine-machine-pec-fly-side.mp4"], "treadmill-walk": ["male-Cardio-treadmill-walk-front.mp4", "male-Cardio-treadmill-walk-side.mp4"], "machine-leg-press": ["male-Machine-machine-leg-press-front.mp4", "male-Machine-machine-leg-press-side.mp4"], "forearm-plank": ["male-Bodyweight-forearm-plank-front.mp4", "male-Bodyweight-forearm-plank-side.mp4"], "machine-reverse-fly": ["male-Machine-machine-reverse-fly-front.mp4", "male-Machine-machine-reverse-fly-side.mp4"], "machine-standing-calf-raises": ["male-machine-standing-calf-raises-front.mp4", "male-machine-standing-calf-raises-side.mp4"], "bodyweight-single-leg-balance-stable": ["male-Bodyweight-bodyweight-single-leg-balance-stable-front.mp4", "male-Bodyweight-bodyweight-single-leg-balance-stable-side.mp4"], "eversions": ["male-Recovery-eversions-front.mp4", "male-Recovery-eversions-side.mp4"], "push-up": ["male-Bodyweight-push-up-front.mp4", "male-Bodyweight-push-up-side.mp4"], "elliptical": ["male-Cardio-elliptical-front.mp4", "male-Cardio-elliptical-side.mp4"], "machine-hip-abduction": ["male-Machine-machine-hip-abduction-front.mp4", "male-Machine-machine-hip-abduction-side.mp4"], "machine-hip-and-glute-kickback": ["male-Machine-machine-hip-and-glute-kickback-front.mp4", "male-Machine-machine-hip-and-glute-kickback-side.mp4"], "stationary-bike": ["male-Cardio-stationary-bike-front.mp4", "male-Cardio-stationary-bike-side.mp4"], "cardio-row-erg-rower": ["male-Cardio-cardio-row-erg-rower-front.mp4", "male-Cardio-cardio-row-erg-rower-side.mp4"], "machine-overhand-overhead-press": ["male-Machine-machine-overhand-overhead-press-front.mp4", "male-Machine-machine-overhand-overhead-press-side.mp4"], "mini-band-squat": ["male-Band-mini-band-squat-front.mp4", "male-Band-mini-band-squat-side.mp4"]};
 const MW_VID = 'https://musclewiki.com/api-next/videos/';
 function vidLink(v){
-  if (v.src === 'MuscleWiki'){
-    const slug = v.u.split('/').pop(), f = MW_MP4[slug];
-    if (f) return `<div class="vid" style="display:block">
-      <div style="display:flex;align-items:center;gap:10px"><span class="play">▶</span><span>${esc(v.t)}<span class="meta">Video bei MuscleWiki</span></span></div>
-      <div style="display:flex;gap:8px;margin-top:8px"><a class="btn ghost" style="flex:1;min-height:42px" href="${MW_VID + f[0]}" target="_blank" rel="noopener noreferrer">▶ Von vorne</a><a class="btn ghost" style="flex:1;min-height:42px" href="${MW_VID + f[1]}" target="_blank" rel="noopener noreferrer">▶ Von der Seite</a></div>
-      <a href="${v.u}" target="_blank" rel="noopener noreferrer" class="meta" style="display:inline-block;margin-top:6px">Anleitung auf MuscleWiki öffnen</a></div>`;
-  }
-  const meta = v.src === 'MuscleWiki' ? 'Video bei MuscleWiki, Anleitung auf Deutsch' : `Video bei ${v.src || PT}, auf Englisch${v.limited ? ', max. 5 Videos pro Monat' : ''}`;
+  if (v.src === 'MuscleWiki') return `<a class="vid" href="${v.u}" target="_blank" rel="noopener noreferrer"><span class="play">i</span><span>${esc(v.t)}<span class="meta">Anleitung bei MuscleWiki. Die Videos dort laufen am iPhone leider nicht.</span></span></a>`;
+  const meta = v.src === 'YouTube' ? `YouTube, ${esc(v.ch || '')}` : `Video bei ${v.src || PT}, auf Englisch${v.limited ? ', max. 5 Videos pro Monat' : ''}`;
   return `<a class="vid" href="${v.u}" target="_blank" rel="noopener noreferrer"><span class="play">▶</span><span>${esc(v.t)}<span class="meta">${meta}</span></span></a>`;
 }
 function infoOpen(key, def){ return key in infoState ? infoState[key] : def; }

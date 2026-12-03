@@ -67,7 +67,9 @@ Worauf man achten sollte:
 
 ## Videos
 
-Die verlinkten Übungsvideos stammen hauptsächlich von [MuscleWiki](https://musclewiki.com/de-de/): kostenlos, ohne Anmeldung, mit kurzen Clips von vorne und von der Seite und einer Anleitung auf Deutsch. Die Knöpfe „Von vorne“ und „Von der Seite“ öffnen das Video direkt im Videoplayer des Geräts. Das funktioniert auch dort, wo die Clips auf der MuscleWiki-Seite nicht von selbst starten, etwa am iPhone im Stromsparmodus. Wo es dort keine passende Übung gibt, verlinkt die App [Physitrack](https://www.physitrack.com/). Physitrack zeigt ohne Abo nur 5 Videos pro Monat, darauf weist die App bei diesen Links hin. Zusätzlich gibt es bei jeder Übung eine YouTube-Suche.
+Für die Übungen des Trainingsplans verlinkt die App ausgesuchte YouTube-Videos auf Deutsch, überwiegend von Physiotherapie-Praxen, Kliniken und Fitnessstudios (z. B. Holmes Place, Crimefood, Physio-Aktiv). Die Auswahl wurde anhand von Standbildern geprüft. Bei Wadenheben, Bridges und Einbeinstand passt sich das Video an die gewählte Variante an.
+
+Im freien Training verlinkt die App die Anleitung auf [MuscleWiki](https://musclewiki.com/de-de/). Die Videos auf MuscleWiki lassen sich am iPhone allerdings nicht abspielen, weil deren Server sie nicht iOS-tauglich ausliefert. Für die Geräteübungen sind ausgesuchte YouTube-Videos geplant. Bis dahin gibt es bei jeder Übung eine YouTube-Suche.
 
 Die Videos gehören den jeweiligen Anbietern, die App verlinkt sie nur.
 
