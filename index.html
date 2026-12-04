@@ -193,7 +193,7 @@ input[type=file]{display:none}
 
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-03g';
+const APP_VERSION = '2026-12-04a';
 let updateAvail = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -220,7 +220,7 @@ const EX = {
     cues:['Knie aktiv gegen das Band nach außen drücken, sie zeigen über die Zehen','Fersen bleiben am Boden','Oberkörper aufrecht, Gewicht bleibt nah am Körper','So tief, wie es sauber und schmerzfrei geht'],
     feel:'Vordere Oberschenkel und Gesäß, durch das Band auch seitlich am Gesäß',
     videos:[{t:'Kniebeuge mit Miniband', u:'https://www.youtube.com/watch?v=wHU3xyKhzF8', src:'YouTube', ch:'iMpuls'},{t:'Goblet Squats: Gewicht vor der Brust', u:'https://www.youtube.com/watch?v=YQmeOlq5HM0', src:'YouTube', ch:'Holmes Place'}] },
-  rdl: { tools:true, name:'RDL', hint:'Kreuzheben mit gestreckten Beinen', load:'kg', perSideWith:['Kurzhantel'], defLoad:'4', defTool:'Kurzhantel', home:{ load:'10', tool:'Kettlebell' },
+  rdl: { tools:true, name:'RDL', hint:'Kreuzheben mit gestreckten Beinen', load:'kg', perSideWith:['Kurzhantel'], defLoad:'20', defTool:'Langhantel', home:{ load:'20', tool:'Langhantel' }, reset:'2026-12-04', startReps:6,
     how:'Hüftbreit stehen, Knie leicht gebeugt und so lassen. Hüfte nach hinten schieben und den Oberkörper nach vorne neigen, das Gewicht gleitet nah an den Beinen nach unten. Dann Hüfte nach vorne schieben und aufrichten.',
     cues:['Rücken bleibt gerade, kein Rundrücken','Die Bewegung kommt aus der Hüfte, nicht aus den Knien','Nur so tief, wie der Rücken gerade bleibt, meist etwa bis unters Knie','Oben Gesäß anspannen, nicht ins Hohlkreuz lehnen'],
     feel:'Rückseite der Oberschenkel und Gesäß, nicht im unteren Rücken',
@@ -273,17 +273,27 @@ const EX = {
     cues:['Schultern bleiben tief, nicht zu den Ohren ziehen','Kein Schwung aus dem Oberkörper','Nur bis Schulterhöhe','Absenken langsam'],
     feel:'Seitliche Schulter (Deltamuskel)',
     videos:[{t:'Seitheben: Schritt-für-Schritt', u:'https://www.youtube.com/watch?v=l72Ux77xiGk', src:'YouTube', ch:'Holmes Place'}] },
+  standdb: { name:'Einbeinstand mit Kurzhantel', hint:'Hantel nach oben, zur Seite, nach vorne, nach unten', side:true, time:true, defTime:60, load:'kg', defLoad:'3', defTool:'Kurzhantel', mods:['Augen zu','weiche Unterlage'],
+    how:'Auf einem Bein stehen, das andere leicht anheben, die Kurzhantel in einer Hand. Die Hantel ruhig nacheinander nach oben, zur Seite, nach vorne und nach unten führen und das laufend wiederholen, während du das Gleichgewicht hältst. Der Timer läuft erst links, dann rechts.',
+    cues:['Standbein-Knie ganz leicht gebeugt, nicht durchgedrückt','Becken bleibt waagrecht, der Oberkörper weicht der Hantel nicht aus','Langsame, kontrollierte Armbewegung','Wand oder Stuhl in Reichweite, vor allem mit geschlossenen Augen'],
+    feel:'Fuß, Sprunggelenk, seitliche Hüfte und Rumpf',
+    videos:[] },
+  wall: { name:'Seitlicher Wanddruck', hint:'Bein im rechten Winkel seitlich gegen die Wand drücken', side:true, time:true, defTime:10,
+    how:'Seitlich neben eine Wand stellen. Das wandnahe Bein anheben, Hüfte und Knie im rechten Winkel, und mit dem Oberschenkel bzw. Knie seitlich gegen die Wand drücken. Standbein und Hüfte halten dagegen, der Körper bleibt aufrecht. Halten, dann Seite wechseln. Der Timer läuft erst links, dann rechts.',
+    cues:['Aufrecht bleiben, nicht zur Wand oder von ihr weg kippen','Becken bleibt waagrecht','Standbein-Knie leicht gebeugt, zeigt nach vorne','Gleichmäßig drücken und ruhig weiteratmen'],
+    feel:'Seitliche Hüfte und Gesäß des Standbeins, auch die Hüfte des drückenden Beins',
+    videos:[] },
   kneeext: { name:'Knee Extension', machine:true, load:'kg',
     how:'Gerät so einstellen, dass das Kniegelenk auf Höhe der Drehachse liegt und das Polster vorne über dem Sprunggelenk. Beine strecken, kurz halten, langsam zurück.',
     cues:['Rücken an der Lehne, Griffe festhalten','Oben kurz halten','Langsam zurück, nicht fallen lassen'],
     feel:'Vordere Oberschenkel',
     videos:[{t:'Beinstrecker: einstellen und ausführen', u:'https://www.youtube.com/watch?v=0GK-GJ6vKBs', src:'YouTube', ch:'Crimefood'}] }
 };
-const YT = {"legpress": "Beinpresse richtig ausführen", "squat": "Squat mit Miniband Knie Anleitung", "rdl": "Rumänisches Kreuzheben Kettlebell Anleitung", "calf": "Wadenheben richtig ausführen", "pallof": "Pallof Press Band Anleitung", "foot": "Fuß Eversion Theraband Übung", "stand": "Einbeinstand Gleichgewicht Übung", "legcurl": "Beinbeuger Maschine richtig", "lunge": "Ausfallschritt nach vorne richtig", "bridge": "Glute Bridge richtig ausführen", "lateral": "Seitheben Kurzhantel richtig", "kneeext": "Beinstrecker Maschine richtig"};
+const YT = {"standdb": "Einbeinstand mit Kurzhantel Gleichgewicht Übung", "wall": "Hüfte isometrisch Bein seitlich gegen Wand drücken", "legpress": "Beinpresse richtig ausführen", "squat": "Squat mit Miniband Knie Anleitung", "rdl": "Rumänisches Kreuzheben Kettlebell Anleitung", "calf": "Wadenheben richtig ausführen", "pallof": "Pallof Press Band Anleitung", "foot": "Fuß Eversion Theraband Übung", "stand": "Einbeinstand Gleichgewicht Übung", "legcurl": "Beinbeuger Maschine richtig", "lunge": "Ausfallschritt nach vorne richtig", "bridge": "Glute Bridge richtig ausführen", "lateral": "Seitheben Kurzhantel richtig", "kneeext": "Beinstrecker Maschine richtig"};
 const WARMUP = { how:'Locker treten mit leichtem Widerstand, sodass du dich noch gut unterhalten könntest. Gegen Ende darf es etwas zügiger werden.', feel:'Beine warm, Puls leicht erhöht' };
 const UNITS = {
-  A: { pre:['legpress'], circuit:['squat','rdl','calf','pallof','foot','stand'], post:['legcurl'] },
-  B: { pre:[], circuit:['lunge','bridge','lateral','calf','foot','stand'], post:['kneeext'] }
+  A: { pre:['legpress'], circuit:['squat','rdl','calf','pallof','foot','standdb','wall'], post:['legcurl'] },
+  B: { pre:[], circuit:['lunge','bridge','lateral','calf','foot','standdb','wall'], post:['kneeext'] }
 };
 const TOOLS = ['Kurzhantel','Kettlebell','Langhantel','ohne Gewicht'];
 const FEEL = ['sehr schlecht','schlecht','mittel','gut','sehr gut'];
@@ -310,7 +320,7 @@ function setStatus(t){ document.getElementById('status').textContent = t; }
 
 // Einbeinstand: Zusätze als Liste, Variante als Text (für Verlauf und ältere Daten)
 function standVariant(mods){ return mods && mods.length ? mods.join(' + ') : 'Augen offen'; }
-function modsFromVariant(v){ return EX.stand.mods.filter(m => (v || '').includes(m)); }
+function modsFromVariant(v, list){ return (list || EX.stand.mods).filter(m => (v || '').includes(m)); }
 
 /* ---------- Speicher ---------- */
 const inClaude = !!(window.storage && typeof window.storage.get === 'function');
@@ -353,6 +363,8 @@ function upgradeSession(s){
   if (s.unit === 'F'){ if (!s.free) s.free = []; return; }
   const st = s.entries.stand;
   if (st && !st.mods) st.mods = modsFromVariant(st.variant);
+  const fresh = newSession(s.unit, s.rounds || 2, locOf(s));
+  Object.keys(fresh.entries).forEach(id => { if (!s.entries[id]) s.entries[id] = fresh.entries[id]; });
 }
 
 /* ---------- Backup ---------- */
@@ -421,10 +433,11 @@ function storageHint(){
 }
 
 /* ---------- Werte aus früheren Einheiten ---------- */
-function findPrev(id, { loc, excludeId, needDone, needSetup } = {}){
+function findPrev(id, { loc, excludeId, needDone, needSetup, after } = {}){
   for (let i = data.sessions.length - 1; i >= 0; i--){
     const s = data.sessions[i];
     if (s.id === excludeId) continue;
+    if (after && s.date < after) continue;
     if (loc && locOf(s) !== loc) continue;
     const e = s.entries[id];
     if (!e) continue;
@@ -453,19 +466,20 @@ function newSession(unit, rounds, loc){
   const entries = {};
   exFor(unit, loc).forEach(id => {
     const ex = EX[id];
-    let reps = ex.time ? 30 : DEFAULT_REPS;
+    let reps = ex.time ? (ex.defTime || 30) : (ex.startReps || DEFAULT_REPS);
     let variant = ex.variants ? ex.variants[0] : '';
     let mods = [];
     let load = ex.defLoad || '', tool = ex.defTool || '';
     if (loc === 'home' && ex.home){ load = ex.home.load; tool = ex.home.tool; }
     // Variante/Zusätze: zuletzt verwendet, egal wo
-    const anyPrev = findPrev(id, { needSetup:true });
-    if (anyPrev){ variant = anyPrev.e.variant || variant; if (ex.mods) mods = anyPrev.e.mods || modsFromVariant(anyPrev.e.variant); }
+    const after = ex.reset;
+    const anyPrev = findPrev(id, { needSetup:true, after });
+    if (anyPrev){ variant = anyPrev.e.variant || variant; if (ex.mods) mods = anyPrev.e.mods || modsFromVariant(anyPrev.e.variant, ex.mods); }
     // Gewicht und Gerät: zuletzt an diesem Ort eingestellt, auch ohne abgehakten Satz
-    const setupPrev = findPrev(id, { loc, needSetup:true });
+    const setupPrev = findPrev(id, { loc, needSetup:true, after });
     if (setupPrev){ if (setupPrev.e.load) load = setupPrev.e.load; if (setupPrev.e.tool) tool = setupPrev.e.tool; }
     // Wiederholungen: zuletzt geschafft an diesem Ort
-    const donePrev = findPrev(id, { loc, needDone:true });
+    const donePrev = findPrev(id, { loc, needDone:true, after });
     if (donePrev){
       const d = donePrev.e.sets.filter(x => x.done);
       if (d.length) reps = d[0].reps;
@@ -800,7 +814,8 @@ function renderSession(s){
 
 function sessionLines(s){
   if (s.unit === 'F') return freeLines(s);
-  return allEx(s.unit).map(id => {
+  const ids = allEx(s.unit);
+  return [...ids, ...Object.keys(s.entries).filter(id => EX[id] && !ids.includes(id))].map(id => {
     const e = s.entries[id]; if (!e) return null;
     const d = e.sets.filter(x => x.done); if (!d.length) return null;
     const ex = EX[id];
@@ -1213,7 +1228,7 @@ document.addEventListener('change', e => {
   if (f === 'mod'){
     const set = new Set(en.mods || []);
     e.target.checked ? set.add(e.target.value) : set.delete(e.target.value);
-    en.mods = EX.stand.mods.filter(m => set.has(m));
+    en.mods = EX[e.target.dataset.ex].mods.filter(m => set.has(m));
     en.variant = standVariant(en.mods);
   }
   save(); render();
