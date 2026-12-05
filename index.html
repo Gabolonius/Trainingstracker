@@ -227,7 +227,7 @@ input[type=file]{display:none}
 </script>
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-05d';
+const APP_VERSION = '2026-12-05e';
 let updateAvail = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -579,11 +579,11 @@ async function keepAwake(){
 function runTimer(phases, kind, onDone){
   timer = { phases, idx:0, kind, onDone, end: Date.now() + phases[0].sec * 1000, total: phases[0].sec, rang:false };
   clearInterval(tick); tick = setInterval(updTimer, 250);
-  keepAwake();
+  audioOn(); keepAwake();
   renderTimer();
 }
 function startRest(r){ if (r) runTimer([{ sec:r.sec, label:r.label }], 'rest', null); else stopTimer(); }
-function stopTimer(){ timer = null; clearInterval(tick); keepAwake(); renderTimer(); }
+function stopTimer(){ timer = null; clearInterval(tick); audioOff(); keepAwake(); renderTimer(); }
 function renderTimer(){
   const el = document.getElementById('timer');
   if (!timer){ el.hidden = true; el.innerHTML = ''; el.className = 'timer'; return; }
@@ -612,6 +612,19 @@ function updTimer(){
       if (cb) cb();
     } else keepAwake();
   }
+}
+// Ton nur für Timer. „ambient“ mischt sich mit laufender Musik, statt sie zu pausieren (iOS 17+).
+// Der Audio-Kanal wird erst beim Start eines Timers angelegt, nicht schon beim Öffnen oder ersten Tippen.
+function audioOn(){
+  try{ if (navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(_){}
+  try{
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    else if (actx.state === 'suspended') actx.resume();
+  }catch(_){}
+}
+function audioOff(){
+  // Ältere iOS-Versionen ohne audioSession: Kanal nach dem Timer freigeben, damit die Musik wieder laufen darf
+  if (actx && !navigator.audioSession && actx.state === 'running'){ try{ actx.suspend(); }catch(_){} }
 }
 function ding(){
   try{
@@ -909,8 +922,6 @@ function markDone(s, id, i, advance){
 }
 
 document.addEventListener('click', e => {
-  if (!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(_){} }
-  else if (actx.state === 'suspended'){ try{ actx.resume(); }catch(_){} }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, s = data.active, id = b.dataset.ex, i = +b.dataset.i;
   const prevArmed = armed; armed = null;

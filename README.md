@@ -13,7 +13,7 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **Eingabe:** Wiederholungen und Gewicht stellst du mit +/− ein, dazu das Gerät (Kurzhantel, Kettlebell, Langhantel) und die Variante.
 - **Übernahme:** Gewicht, Gerät und Variante werden aus der letzten Einheit übernommen.
 - **Steigerung:** Wer in allen Runden 12 Wiederholungen schafft, bekommt einen Hinweis zum Steigern. Danach geht es wieder bei 6 los.
-- **Timer:** Es gibt Timer fürs Aufwärmen, für Übungen auf Zeit (z. B. Einbeinstand, links und rechts) und für die Pausen.
+- **Timer:** Es gibt Timer fürs Aufwärmen, für Übungen auf Zeit (z. B. Einbeinstand, links und rechts) und für die Pausen. Das Signal am Ende mischt sich mit laufender Musik, statt sie zu pausieren. Ist das iPhone auf lautlos gestellt, bleibt es stumm.
 - **Infos zu jeder Übung:** Ausführung, worauf zu achten ist, welche Muskeln arbeiten, sowie Links zu kurzen Videos und eine YouTube-Suche.
 - **Schmerz-Vermerk während des Trainings** und eine Bewertung am Ende auf 5-stufigen Skalen.
 
