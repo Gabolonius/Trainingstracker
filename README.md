@@ -19,7 +19,8 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 
 ### Freies Training
 - **Training ohne Plan:** Geräte und Übungen frei auswählen und dokumentieren. Zählt nicht für den A/B-Wechsel.
-- **Geräteliste:** Sortiert nach Muskelgruppen, mit Suche. Als Vorlage dienen die gängigen Technogym-Geräte (Selection-Linie), dazu Kabelzug, Freihantel-Übungen und Cardio-Geräte. Fehlende Übungen lassen sich als eigene Übung anlegen und bleiben gespeichert.
+- **Geräteliste:** Sortiert nach Muskelgruppen, mit Suche. Als Vorlage dienen die gängigen Technogym-Geräte (Selection-Linie), dazu Kabelzug, Freihantel-Übungen und Cardio-Geräte.
+- **Calisthenics:** Eigene Gruppe mit den gängigsten Körpergewichtsübungen: Klimmzüge in mehreren Varianten (Ober-, Unter-, neutraler und breiter Griff, negativ, mit Band, Australian Pull-ups), Liegestütz-Varianten, Dips, Plank- und Hängeübungen, L-Sit sowie Beinübungen wie Pistol und Bulgarian Split Squat. Statt Gewicht wird optional Zusatzgewicht eingetragen. Fehlende Übungen lassen sich als eigene Übung anlegen und bleiben gespeichert.
 - **Eingabe:** Pro Satz Wiederholungen und Gewicht in einer Zeile, Sätze hinzufügen oder entfernen. Bei Cardio Dauer und Strecke.
 - **Vom letzten Mal:** Satzanzahl, Wiederholungen und Gewicht werden beim nächsten Mal übernommen.
 - **Anleitung und Video** zu jedem Gerät, wie im Trainingsplan.
@@ -69,7 +70,7 @@ Worauf man achten sollte:
 
 Für die Übungen des Trainingsplans verlinkt die App ausgesuchte YouTube-Videos auf Deutsch, überwiegend von Physiotherapie-Praxen, Kliniken und Fitnessstudios (z. B. Holmes Place, Crimefood, Physio-Aktiv). Die Auswahl wurde anhand von Standbildern geprüft. Bei Wadenheben, Bridges und Einbeinstand passt sich das Video an die gewählte Variante an.
 
-Im freien Training verlinkt die App die Anleitung auf [MuscleWiki](https://musclewiki.com/de-de/). Die Videos auf MuscleWiki lassen sich am iPhone allerdings nicht abspielen, weil deren Server sie nicht iOS-tauglich ausliefert. Für die Geräteübungen sind ausgesuchte YouTube-Videos geplant. Bis dahin gibt es bei jeder Übung eine YouTube-Suche.
+Für die Calisthenics-Übungen im freien Training gibt es ebenfalls ausgesuchte, anhand von Standbildern geprüfte YouTube-Videos. Bei den übrigen Einträgen im freien Training verlinkt die App die Anleitung auf [MuscleWiki](https://musclewiki.com/de-de/). Die Videos auf MuscleWiki lassen sich am iPhone allerdings nicht abspielen, weil deren Server sie nicht iOS-tauglich ausliefert. Für die Geräteübungen sind ausgesuchte YouTube-Videos geplant. Bis dahin gibt es bei jeder Übung eine YouTube-Suche.
 
 Die Videos gehören den jeweiligen Anbietern, die App verlinkt sie nur.
 
