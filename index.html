@@ -134,6 +134,20 @@ details.info[open] summary::after{content:" ▴"}
 .vid .play{width:30px;height:30px;border-radius:50%;background:var(--unit);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex:none}
 .vid .meta{display:block;font-weight:400}
 
+.fgrp{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;border-top:1px solid var(--line);padding:13px 2px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.fgrp .cnt{color:var(--muted);font-weight:400;font-size:.9rem}
+.fgrp .cnt::after{content:" ▾"}
+.fgrp[aria-expanded="true"] .cnt::after{content:" ▴"}
+.fgrpbody{margin:0 0 12px}
+.fgrpbody .vids{margin-top:0}
+.swipe{position:relative;overflow:hidden;border-radius:12px}
+.swipe .acts{position:absolute;top:0;right:0;bottom:0;display:flex}
+.swipe .acts button{border:0;color:#fff;font:inherit;font-size:.9rem;font-weight:700;width:98px;cursor:pointer}
+.swipe .acts .ed{background:#8a8f98}
+.swipe .acts .del{background:#d64545}
+.swipe .vid{position:relative;width:100%;touch-action:pan-y;transition:transform .2s ease;user-select:none;-webkit-user-select:none}
+.swipe.dragging .vid{transition:none}
+.swipehint{color:var(--muted);font-size:.85rem;margin:6px 2px 0}
 .pagenav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}
 .group{margin:26px 0 4px}
 .group .sub{color:var(--muted);font-size:.9rem;margin:0}
@@ -193,7 +207,7 @@ input[type=file]{display:none}
 
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-05b';
+const APP_VERSION = '2026-12-05c';
 let updateAvail = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -1051,11 +1065,13 @@ const FREE_CAT = [
   { k:'stairs', n:'Stepper', tg:'Climb', g:'Cardio', t:'cardio' }
 ];
 const FREE_T = { machine:'Gewicht', free:'Gewicht', bw:'Körpergewicht', band:'Miniband', time:'Zeit', cardio:'Cardio' };
-let freePick = false, freeQuery = '', freeNew = false;
+let freePick = false, freeQuery = '', freeNew = false, freeOpen = {}, freeEdit = null;
 
 function freeCatalog(){
   const custom = (data.prefs.customEx || []).map(c => ({ ...c, g:'Eigene' }));
   return [...FREE_CAT, ...custom];
+}
+function freeUsed(key){ return data.sessions.some(x => (x.free || []).some(f => f.k === key)) || (data.active && (data.active.free || []).some(f => f.k === key));
 }
 function freeDef(key){ return freeCatalog().find(c => c.k === key) || { k:key, n:key, g:'Eigene', t:'machine' }; }
 function lastFree(key, excludeId){
@@ -1228,33 +1244,101 @@ function renderFree(s){
 
 function freePicker(){
   const q = freeQuery.trim().toLowerCase();
-  const items = freeCatalog().filter(c => !q || (c.n + ' ' + (c.tg || '')).toLowerCase().includes(q));
+  const items = freeCatalog().filter(c => !c.hidden && (!q || (c.n + ' ' + (c.tg || '')).toLowerCase().includes(q)));
+  const TYPES = [['machine','Gerät'],['free','Freihantel'],['bw','Körper'],['band','Band'],['time','Zeit'],['cardio','Cardio']];
+  const row = c => `<button class="vid" style="text-align:left;cursor:pointer" data-act="fchoose" data-k="${esc(c.k)}">
+      <span class="play">+</span><span>${esc(c.n)}<span class="meta">${[c.tg ? 'Technogym: ' + c.tg : '', FREE_T[c.t]].filter(Boolean).map(esc).join(' · ')}</span></span></button>`;
+  const editForm = c => `<div class="card" style="margin:0"><h3 style="margin-top:0">Übung bearbeiten</h3>
+      <input class="txtload" style="width:100%" id="feditName" value="${esc(c.n)}">
+      <div class="seg" style="margin:10px 0">${TYPES.map(([k,v]) => `<button data-act="fedittype" data-k="${esc(c.k)}" data-v="${k}" aria-pressed="${c.t===k}">${v}</button>`).join('')}</div>
+      <div class="pagenav" style="margin-top:0"><button class="btn ghost" data-act="feditcancel">Abbrechen</button><button class="btn" data-act="feditsave" data-k="${esc(c.k)}">Speichern</button></div></div>`;
   let h = `<section class="card" id="fpicker"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><h2>Übung wählen</h2><button class="link" style="padding:0" data-act="fpickclose">Schließen</button></div>
     <input class="txtload" style="width:100%;margin:10px 0" data-ffield="query" value="${esc(freeQuery)}" placeholder="Suchen, z. B. Latzug oder Chest">`;
   FREE_GROUPS.forEach(g => {
     const list = items.filter(c => c.g === g); if (!list.length) return;
-    h += `<h3>${g}</h3><div class="vids">` + list.map(c => `<button class="vid" style="text-align:left;cursor:pointer" data-act="fchoose" data-k="${esc(c.k)}">
-      <span class="play">+</span><span>${esc(c.n)}<span class="meta">${[c.tg ? 'Technogym: ' + c.tg : '', FREE_T[c.t]].filter(Boolean).map(esc).join(' · ')}</span></span></button>`).join('') + `</div>`;
+    const open = !!q || !!freeOpen[g] || (g === 'Eigene' && !!freeEdit);
+    h += `<button class="fgrp" data-act="fgroup" data-g="${esc(g)}" aria-expanded="${open}"><span>${esc(g)}</span><span class="cnt">${list.length}</span></button>`;
+    if (!open) return;
+    h += `<div class="fgrpbody"><div class="vids">` + list.map(c => {
+      if (g !== 'Eigene') return row(c);
+      if (freeEdit === c.k) return editForm(c);
+      return `<div class="swipe" data-k="${esc(c.k)}"><div class="acts"><button class="ed" data-act="fedit" data-k="${esc(c.k)}">Bearbeiten</button><button class="del" data-act="fdel" data-k="${esc(c.k)}">Löschen</button></div>${row(c)}</div>`;
+    }).join('') + `</div>${g === 'Eigene' ? '<p class="swipehint">Nach links wischen zum Bearbeiten oder Löschen.</p>' : ''}</div>`;
   });
   if (!items.length) h += `<p class="meta">Nichts gefunden.</p>`;
   h += freeNew
     ? `<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Eigene Übung</h3>
         <input class="txtload" style="width:100%" id="fnewName" value="${esc(freeQuery)}" placeholder="Name, z. B. Hip Thrust Maschine">
-        <div class="seg" style="margin:10px 0">${[['machine','Gerät'],['free','Freihantel'],['bw','Körper'],['band','Band'],['time','Zeit'],['cardio','Cardio']].map(([k,v]) => `<button data-act="fnewtype" data-v="${k}" aria-pressed="${(data.prefs.newType||'machine')===k}">${v}</button>`).join('')}</div>
+        <div class="seg" style="margin:10px 0">${TYPES.map(([k,v]) => `<button data-act="fnewtype" data-v="${k}" aria-pressed="${(data.prefs.newType||'machine')===k}">${v}</button>`).join('')}</div>
         <button class="btn wide" data-act="fnewsave">Speichern und hinzufügen</button></div>`
     : `<button class="btn ghost wide" style="margin-top:14px" data-act="fnew">Eigene Übung anlegen</button>`;
   return h + `</section>`;
 }
 
+// Wischgeste für eigene Übungen (wie iOS-Mitteilungen): nach links wischen zeigt Bearbeiten/Löschen
+const SWIPE_W = 196;
+let sw = null, swipeBlock = false;
+function closeSwipes(except){ document.querySelectorAll('.swipe.open').forEach(el => { if (el !== except){ el.classList.remove('open'); el.querySelector('.vid').style.transform = ''; } }); }
+document.addEventListener('pointerdown', e => {
+  const box = e.target.closest('.swipe');
+  if (!box || e.target.closest('.acts')) { if (!e.target.closest('.swipe')) closeSwipes(); return; }
+  closeSwipes(box);
+  sw = { box, row: box.querySelector('.vid'), x0: e.clientX, y0: e.clientY, base: box.classList.contains('open') ? -SWIPE_W : 0, dx: 0, active: false, id: e.pointerId };
+});
+document.addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+  if (!sw.active){
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+    if (Math.abs(dx) < 8) return;
+    sw.active = true; sw.box.classList.add('dragging');
+    try { sw.row.setPointerCapture(e.pointerId); } catch(_){}
+  }
+  sw.dx = dx;
+  const t = Math.min(0, Math.max(-SWIPE_W - 40, sw.base + dx));
+  sw.row.style.transform = `translateX(${t}px)`;
+});
+function endSwipe(e){
+  if (!sw || (e && e.pointerId !== sw.id)) return;
+  const { box, row, base, dx, active } = sw; sw = null;
+  if (!active) { if (base) { box.classList.remove('open'); row.style.transform = ''; swipeBlock = true; } return; }
+  box.classList.remove('dragging'); swipeBlock = true;
+  const open = base + dx < -SWIPE_W / 2;
+  box.classList.toggle('open', open);
+  row.style.transform = open ? `translateX(${-SWIPE_W}px)` : '';
+}
+document.addEventListener('pointerup', endSwipe);
+document.addEventListener('pointercancel', e => { if (sw && sw.active) endSwipe(e); else sw = null; });
+// Tippen nach dem Wischen soll die Übung nicht hinzufügen
+window.addEventListener('click', e => {
+  if (swipeBlock){ swipeBlock = false; if (e.target.closest('.swipe .vid')) { e.stopPropagation(); e.preventDefault(); } }
+}, true);
+
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, s = data.active;
-  if (act === 'fstart'){ data.active = newFreeSession(startLoc); freePick = true; freeQuery = ''; save(); window.scrollTo(0, 0); return; }
+  if (act === 'fstart'){ data.active = newFreeSession(startLoc); freePick = true; freeQuery = ''; freeOpen = {}; freeEdit = null; save(); window.scrollTo(0, 0); return; }
   if (!s || s.unit !== 'F' || !act.startsWith('f') || ['feel','finish'].includes(act)) return;
   const x = s.free[+b.dataset.x], si = +b.dataset.s, d = x ? freeDef(x.k) : null;
   switch (act){
-    case 'fpick': freePick = true; freeQuery = ''; freeNew = false; scrollToEl = '#fpicker'; break;
-    case 'fpickclose': freePick = false; freeNew = false; break;
+    case 'fpick': freePick = true; freeQuery = ''; freeNew = false; freeOpen = {}; freeEdit = null; scrollToEl = '#fpicker'; break;
+    case 'fgroup': { const g = b.dataset.g; freeOpen[g] = !(b.getAttribute('aria-expanded') === 'true'); if (freeQuery.trim()) { freeQuery = ''; freeOpen = { [g]: true }; } if (g === 'Eigene' && !freeOpen[g]) freeEdit = null; break; }
+    case 'fedit': freeEdit = b.dataset.k; freeOpen['Eigene'] = true; break;
+    case 'feditcancel': freeEdit = null; break;
+    case 'fedittype': { const c = (data.prefs.customEx || []).find(z => z.k === b.dataset.k); const n = document.getElementById('feditName'); if (c){ if (n && n.value.trim()) c.n = n.value.trim(); c.t = b.dataset.v; } break; }
+    case 'feditsave': {
+      const c = (data.prefs.customEx || []).find(z => z.k === b.dataset.k), n = (document.getElementById('feditName').value || '').trim();
+      if (!n){ setStatus('Bitte einen Namen eingeben.'); return; }
+      if (c) c.n = n; freeEdit = null; break;
+    }
+    case 'fdel': {
+      const list = data.prefs.customEx || [], c = list.find(z => z.k === b.dataset.k); if (!c) return;
+      if (!confirm(`„${c.n}“ aus der Liste löschen?` + (freeUsed(c.k) ? '\n\nBereits gespeicherte Einheiten mit dieser Übung bleiben erhalten.' : ''))) { closeSwipes(); return; }
+      // Verwendete Übungen nur ausblenden, damit alte Einheiten ihren Namen behalten
+      if (freeUsed(c.k)) c.hidden = true; else data.prefs.customEx = list.filter(z => z !== c);
+      freeEdit = null; break;
+    }
+    case 'fpickclose': freePick = false; freeNew = false; freeEdit = null; break;
     case 'fchoose': addFree(s, b.dataset.k); freePick = false; freeQuery = ''; freeNew = false; infoState['f:' + b.dataset.k] = false; scrollToEl = '#fx' + (s.free.length - 1); break;
     case 'fnew': freeNew = true; break;
     case 'fnewtype': data.prefs.newType = b.dataset.v; { const n = document.getElementById('fnewName'); if (n) freeQuery = n.value; } break;

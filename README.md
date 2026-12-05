@@ -22,6 +22,8 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **Geräteliste:** Sortiert nach Muskelgruppen, mit Suche. Als Vorlage dienen die gängigen Technogym-Geräte (Selection-Linie), dazu Kabelzug, Freihantel-Übungen und Cardio-Geräte.
 - **Calisthenics:** Eigene Gruppe mit den gängigsten Körpergewichtsübungen: Klimmzüge in mehreren Varianten (Ober-, Unter-, neutraler und breiter Griff, negativ, mit Band, Australian Pull-ups), Liegestütz-Varianten, Dips, Plank- und Hängeübungen, L-Sit sowie Beinübungen wie Pistol und Bulgarian Split Squat. Statt Gewicht wird optional Zusatzgewicht eingetragen.
 - **Miniband:** Eigene Gruppe mit 14 Oberkörperübungen für kurze Widerstandsbänder, z. B. Pull-Aparts, Rudern, Latzug, Außenrotation, Seitheben, Bizeps, Trizeps und Plank-Varianten. Statt Gewicht wird die Bandstärke bzw. -farbe eingetragen. Fehlende Übungen lassen sich als eigene Übung anlegen und bleiben gespeichert.
+- **Übersichtliche Auswahl:** Die Gruppen in der Übungsauswahl sind eingeklappt und lassen sich einzeln aufklappen. Bei einer Suche werden alle Treffer direkt angezeigt.
+- **Eigene Übungen bearbeiten:** Eine eigene Übung nach links wischen, dann *Bearbeiten* (Name, Art) oder *Löschen*. Bereits gespeicherte Einheiten mit der Übung bleiben erhalten.
 - **Eingabe:** Pro Satz Wiederholungen und Gewicht in einer Zeile, Sätze hinzufügen oder entfernen. Bei Cardio Dauer und Strecke.
 - **Vom letzten Mal:** Satzanzahl, Wiederholungen und Gewicht werden beim nächsten Mal übernommen.
 - **Anleitung und Video** zu jedem Gerät, wie im Trainingsplan.
