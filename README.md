@@ -9,12 +9,13 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 ### Trainingsplan
 - **Zwei Einheiten im Wechsel (A und B):** Die App schlägt jeweils die nächste Einheit vor.
 - **Ort wählbar (Daheim oder Studio):** Geräteübungen erscheinen nur im Studio. Gewichte und Werte werden pro Ort getrennt geführt.
-- **Seitenansicht:** Jede Übung hat eine eigene Seite zum Durchblättern. Alternativ gibt es eine Listenansicht mit allen Übungen.
+- **Figuren:** Jede Übung hat eine gezeichnete Figur, die Start- und Endposition zeigt.
+- **Seitenansicht:** Jede Übung hat eine eigene Seite zum Durchblättern. Über den Punkte-Knopf oben rechts lassen sich Listenansicht und Rundenzahl umstellen, der Verlauf öffnen oder die Einheit verwerfen.
 - **Eingabe:** Wiederholungen und Gewicht stellst du mit +/− ein, dazu das Gerät (Kurzhantel, Kettlebell, Langhantel) und die Variante.
 - **Übernahme:** Gewicht, Gerät und Variante werden aus der letzten Einheit übernommen.
 - **Steigerung:** Wer in allen Runden 12 Wiederholungen schafft, bekommt einen Hinweis zum Steigern. Danach geht es wieder bei 6 los.
 - **Timer:** Es gibt Timer fürs Aufwärmen, für Übungen auf Zeit (z. B. Einbeinstand, links und rechts) und für die Pausen. Das Signal am Ende mischt sich mit laufender Musik, statt sie zu pausieren. Ist das iPhone auf lautlos gestellt, bleibt es stumm.
-- **Infos zu jeder Übung:** Ausführung, worauf zu achten ist, welche Muskeln arbeiten, sowie Links zu kurzen Videos und eine YouTube-Suche.
+- **Infos zu jeder Übung** (Knopf *Anleitung*): Ausführung, worauf zu achten ist, welche Muskeln arbeiten, sowie Links zu kurzen Videos und eine YouTube-Suche.
 - **Schmerz-Vermerk während des Trainings** und eine Bewertung am Ende auf 5-stufigen Skalen.
 
 ### Freies Training
@@ -24,13 +25,15 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **Miniband:** Eigene Gruppe mit 14 Oberkörperübungen für kurze Widerstandsbänder, z. B. Pull-Aparts, Rudern, Latzug, Außenrotation, Seitheben, Bizeps, Trizeps und Plank-Varianten. Statt Gewicht wird die Bandstärke bzw. -farbe eingetragen. Fehlende Übungen lassen sich als eigene Übung anlegen und bleiben gespeichert.
 - **Übersichtliche Auswahl:** Die Gruppen in der Übungsauswahl sind eingeklappt und lassen sich einzeln aufklappen. Bei einer Suche werden alle Treffer direkt angezeigt.
 - **Eigene Übungen bearbeiten:** Eine eigene Übung nach links wischen, dann *Bearbeiten* (Name, Art) oder *Löschen*. Bereits gespeicherte Einheiten mit der Übung bleiben erhalten.
-- **QR-Codes an den Geräten:** Mit *QR-Code am Gerät scannen* (in der Übungsauswahl oder direkt auf der Startseite) öffnet sich die Kamera. Ein neuer Code wird mit der Übung gekoppelt, die du danach auswählst. Ein bereits gekoppelter Code öffnet die Übung direkt, mit Sätzen und Gewicht vom letzten Mal. Koppeln geht auch aus einer Übung heraus (*Mit QR-Code am Gerät koppeln*), dort lässt sich die Kopplung auch wieder lösen. Klappt die Live-Kamera nicht, kann man stattdessen ein Foto vom Code aufnehmen. Kopplungen und eigene Übungen sind im Backup enthalten und werden beim Wiederherstellen ergänzt. Die QR-Erkennung nutzt die eingebettete Bibliothek [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0).
+- **QR-Codes an den Geräten:** Mit *QR-Code am Gerät scannen* in der Übungsauswahl oder *QR scannen* auf der Startseite öffnet sich die Kamera. Ein neuer Code wird mit der Übung gekoppelt, die du danach auswählst. Ein bereits gekoppelter Code öffnet die Übung direkt, mit Sätzen und Gewicht vom letzten Mal. Koppeln geht auch aus einer Übung heraus (*Mit QR-Code am Gerät koppeln*), dort lässt sich die Kopplung auch wieder lösen. Klappt die Live-Kamera nicht, kann man stattdessen ein Foto vom Code aufnehmen. Kopplungen und eigene Übungen sind im Backup enthalten und werden beim Wiederherstellen ergänzt. Die QR-Erkennung nutzt die eingebettete Bibliothek [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0).
 - **Eingabe:** Pro Satz Wiederholungen und Gewicht in einer Zeile, Sätze hinzufügen oder entfernen. Bei Cardio Dauer und Strecke.
 - **Vom letzten Mal:** Satzanzahl, Wiederholungen und Gewicht werden beim nächsten Mal übernommen.
 - **Anleitung und Video** zu jedem Gerät, wie im Trainingsplan.
 
 ### Allgemein
+- **Fortschritt:** Kurve und aktueller Wert je Übung (höchstes Gewicht, sonst Wiederholungen oder Dauer). Verglichen wird nur, was am selben Ort und in derselben Einheit gemessen wurde.
 - **Verlauf:** Alle Einheiten mit einer Zusammenfassung zum Kopieren, etwa für die Physiotherapie.
+- **Hell und Dunkel:** folgt der Einstellung des iPhones oder lässt sich unter *Verlauf → Darstellung* fest wählen.
 - **Bildschirm bleibt an,** solange eine Einheit offen ist (sofern das Gerät es unterstützt).
 - **Aufgeklappte Anleitungen und Scrollposition bleiben erhalten,** auch wenn man kurz ein Video im Browser öffnet und zurückkehrt.
 
@@ -77,6 +80,10 @@ Für die Übungen des Trainingsplans verlinkt die App ausgesuchte YouTube-Videos
 Für die Calisthenics-Übungen im freien Training gibt es ebenfalls ausgesuchte, anhand von Standbildern geprüfte YouTube-Videos. Bei den übrigen Einträgen im freien Training verlinkt die App die Anleitung auf [MuscleWiki](https://musclewiki.com/de-de/). Die Videos auf MuscleWiki lassen sich am iPhone allerdings nicht abspielen, weil deren Server sie nicht iOS-tauglich ausliefert. Für die Geräteübungen sind ausgesuchte YouTube-Videos geplant. Bis dahin gibt es bei jeder Übung eine YouTube-Suche.
 
 Die Videos gehören den jeweiligen Anbietern, die App verlinkt sie nur.
+
+## Gestaltung
+
+Die Figuren sind eigens für die App gezeichnet und liegen als Koordinaten im Code (`FIG`). Übungen im freien Training ohne eigene Figur nutzen eine ähnliche Haltung (`FIG_MAP`) oder ein Hantel-Symbol. Die Schriften [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) und [Figtree](https://github.com/erikdkennedy/figtree) sind eingebettet (SIL Open Font License 1.1).
 
 ## Hinweis
 
