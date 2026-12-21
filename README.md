@@ -70,7 +70,8 @@ Die App prüft beim Öffnen selbst, ob es eine neuere Version gibt, und zeigt da
 
 Worauf man achten sollte:
 - Vor dem Update eine offene Einheit abschließen.
-- Das Icon **nicht** löschen und neu anlegen, sonst sind die Daten weg.
+- Das Icon **nicht** ohne Backup löschen, sonst sind die Daten weg.
+- Ein neues App-Icon erscheint bei bereits hinzugefügten Apps meist nicht von selbst. Wer es haben möchte: Backup erstellen, die Seite in Safari zusätzlich zum Home-Bildschirm hinzufügen, das Backup dort einspielen und prüfen. Erst danach das alte Icon löschen.
 - Falls eine sehr alte Version (vor der Update-Prüfung) hängen bleibt: Backup erstellen, Backup in Safari testweise wiederherstellen, erst dann das Icon löschen, neu hinzufügen und das Backup einspielen.
 
 ## Videos
