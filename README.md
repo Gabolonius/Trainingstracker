@@ -1,6 +1,6 @@
 # Trainingstracker
 
-Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begleiten und zu dokumentieren. Sie besteht aus einer einzigen Datei (`index.html`) ohne Server, ohne Anmeldung und ohne externe Abhängigkeiten.
+Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begleiten und zu dokumentieren. Die ganze App steckt in einer Datei (`index.html`), ohne eigenen Server, ohne Anmeldung und ohne externe Abhängigkeiten. Dazu kommt ein kleines Skript für den Offline-Start (`sw.js`).
 
 **App öffnen:** https://gabolonius.github.io/Trainingstracker/
 
@@ -34,6 +34,7 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **Fortschritt:** Kurve und aktueller Wert je Übung (höchstes Gewicht, sonst Wiederholungen oder Dauer). Verglichen wird nur, was am selben Ort und in derselben Einheit gemessen wurde.
 - **Verlauf:** Alle Einheiten mit einer Zusammenfassung zum Kopieren, etwa für die Physiotherapie.
 - **Hell und Dunkel:** folgt der Einstellung des iPhones oder lässt sich unter *Verlauf → Darstellung* fest wählen.
+- **Offline:** Nach dem ersten Öffnen mit Internet startet die App auch ohne Verbindung. Ob das eingerichtet ist, steht unter *Verlauf → Sicherung*. Nur Videos und Updates brauchen Internet.
 - **Bildschirm bleibt an,** solange eine Einheit offen ist (sofern das Gerät es unterstützt).
 - **Aufgeklappte Anleitungen und Scrollposition bleiben erhalten,** auch wenn man kurz ein Video im Browser öffnet und zurückkehrt.
 
@@ -64,9 +65,9 @@ Empfehlung: etwa alle ein bis zwei Wochen ein Backup machen, und auf jeden Fall 
 
 ## Updates
 
-Neue Versionen ersetzen einfach `index.html` in diesem Repository. GitHub Pages veröffentlicht sie automatisch nach ein bis zwei Minuten. Die gespeicherten Daten bleiben erhalten, solange die Adresse gleich bleibt.
+Neue Versionen ersetzen `index.html` (und bei Bedarf `sw.js`) in diesem Repository. GitHub Pages veröffentlicht sie automatisch nach ein bis zwei Minuten. Die gespeicherten Daten bleiben erhalten, solange die Adresse gleich bleibt.
 
-Die App prüft beim Öffnen selbst, ob es eine neuere Version gibt, und zeigt dann auf der Startseite **„Jetzt aktualisieren“**. Unter **Verlauf → Sicherung** stehen außerdem die aktuelle Versionsnummer und der Knopf **„Nach Update suchen“**. Das ist nötig, weil Web-Apps am iPhone-Home-Bildschirm oft eine zwischengespeicherte alte Version anzeigen.
+Die App prüft beim Öffnen selbst, ob es eine neuere Version gibt, und zeigt dann auf der Startseite **„Jetzt aktualisieren“**. Unter **Verlauf → Sicherung** stehen außerdem die aktuelle Versionsnummer und der Knopf **„Nach Update suchen“**. Beim Start zeigt die App sofort ihre gespeicherte Kopie und lädt im Hintergrund die neueste Version. Auch ohne Tippen auf den Knopf ist sie also spätestens beim nächsten Öffnen aktuell, sofern Internet da war.
 
 Worauf man achten sollte:
 - Vor dem Update eine offene Einheit abschließen.

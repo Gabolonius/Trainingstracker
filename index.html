@@ -267,8 +267,8 @@ input[type=file]{display:none}
 </script>
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-22b';
-let updateAvail = false;
+const APP_VERSION = '2026-12-22c';
+let updateAvail = false, offlineReady = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
 function saveUi(){ try{ sessionStorage.setItem(KEY + '-ui', JSON.stringify({ info:infoState, y:window.scrollY })); }catch(e){} }
@@ -503,6 +503,7 @@ function backupCard(){
     <p class="meta">${where} ${when} Ein Backup ist eine Datei mit allen Einheiten, die du z. B. in iCloud Drive ablegst. Beim Wiederherstellen werden fehlende Einheiten ergänzt, nichts wird überschrieben.</p>
     <div class="btns"><button class="btn" data-act="backup">Backup erstellen</button><button class="btn ghost" data-act="restore">Backup wiederherstellen</button></div>
     <input type="file" id="restoreFile" accept="application/json,.json">
+    ${inClaude ? '' : `<p class="meta">${offlineReady ? 'Offline bereit: Die App startet auch ohne Internet. Nur Videos und Updates brauchen eine Verbindung.' : 'Noch nicht offline bereit. Öffne die App einmal mit Internetverbindung.'}</p>`}
     <div class="painrow"><span class="meta">Version ${APP_VERSION}</span><button class="link" data-act="checkupd">Nach Update suchen</button></div>${updateAvail ? `<button class="btn" data-act="loadnew">Neue Version laden</button>` : ''}</section>`;
 }
 function updateHint(){
@@ -1728,6 +1729,16 @@ async function checkUpdate(manual){
     if (manual || before !== updateAvail) render();
   }catch(e){ if (manual) setStatus('Prüfen nicht möglich, bist du online?'); }
 }
+// Offline-Start: sw.js legt eine Kopie der App am Gerät ab
+async function initOffline(){
+  if (inClaude || !('serviceWorker' in navigator) || !window.caches) return;
+  try{
+    await navigator.serviceWorker.register('sw.js', { updateViaCache:'none' });
+    await navigator.serviceWorker.ready;
+    offlineReady = !!(await (await caches.open('trainingstracker-app')).match(new URL('./', location.href).href));
+    if (view === 'history') render();
+  }catch(e){}
+}
 function loadNewest(){ location.replace(location.pathname + '?v=' + Date.now()); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveUi(); else checkUpdate(false); });
 // Nur vom Nutzer aufgeklappte/zugeklappte Anleitungen merken
@@ -1741,6 +1752,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', app
   await loadData();
   if (window.__restoreY && data.active) window.scrollTo(0, window.__restoreY);
   setTimeout(() => checkUpdate(false), 800);
+  initOffline();
   const last = data.sessions[data.sessions.length - 1];
   if (last){ startRounds = last.rounds || 2; startLoc = locOf(last); }
   render();
