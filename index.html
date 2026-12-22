@@ -66,6 +66,9 @@ body.has-act nav.main{display:none}
 .actbar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);padding:10px 20px calc(10px + var(--safeb))}
 .actbar > div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:60px 1fr;gap:10px}
 .actbar .btn{min-height:60px;font-size:1.15rem}
+.actbar > div.one{grid-template-columns:1fr}
+.actbar > div.three{grid-template-columns:60px 1.15fr 1fr}
+.actbar .three .btn{padding:12px 10px}
 .backbtn{border:0;border-radius:30px;background:var(--soft);display:flex;align-items:center;justify-content:center}
 .backbtn[disabled]{opacity:.4}
 .status{position:fixed;left:20px;right:20px;top:calc(10px + var(--safet));z-index:20;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:20px;padding:14px 18px;font-weight:600;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);transition:opacity .2s,transform .2s,visibility .2s}
@@ -176,6 +179,14 @@ details.info[open] summary::after,.fgrp[aria-expanded="true"] .cnt::after{transf
 .vid .play{width:38px;height:38px;border-radius:19px;background:var(--unit);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex:none}
 .vid .fig{flex:none}
 .vid .meta{display:block}
+
+/* Übungsleiste im freien Training */
+.fstrip{display:flex;gap:8px;overflow-x:auto;margin:4px -20px 0;padding:4px 20px 8px;position:relative;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fstrip::-webkit-scrollbar{display:none}
+.fstrip button{position:relative;flex:none;width:56px;height:56px;border:0;border-radius:18px;background:var(--surface);display:flex;align-items:center;justify-content:center;padding:0}
+.fstrip button[aria-current="true"]{box-shadow:0 0 0 3px var(--unit)}
+.fstrip .add{font-size:1.7rem;font-weight:600;color:var(--unit)}
+.fstrip i{position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:11px;background:var(--unit);color:var(--on);font-style:normal;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center}
 
 /* Clips und YouTube */
 .clipfig{margin:12px 0}
@@ -330,7 +341,7 @@ textarea.auto{resize:none;overflow:hidden;display:block;min-height:46px}
 </script>
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-22e';
+const APP_VERSION = '2026-12-22f';
 let updateAvail = false, offlineReady = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -670,6 +681,7 @@ function setRounds(s, n){
 
 // Ablauf als Liste von Schritten (eine Seite je Schritt)
 function steps(s){
+  if (s.unit === 'F') return [...s.free.map(() => ({ type:'free' })), { type:'finish' }];
   const u = planOf(s), gym = locOf(s) === 'gym', out = [{ type:'warmup' }];
   if (gym) u.pre.forEach(id => out.push({ type:'ex', id, machine:true }));
   for (let r = 0; r < s.rounds; r++) u.circuit.forEach((id, k) => out.push({ type:'ex', id, round:r, first:k === 0 }));
@@ -1096,7 +1108,7 @@ function applyTheme(){
 }
 function render(){
   const a = data.active;
-  const inPages = view === 'today' && a && a.unit !== 'F' && (data.prefs.view || 'pages') === 'pages';
+  const inPages = view === 'today' && a && (data.prefs.view || 'pages') === 'pages';
   document.body.className = 'unit-' + (view === 'history' ? 'A' : view === 'plan' ? planU : a ? a.unit : reviewId && reviewed() ? reviewed().unit : nextUnit()) + (inPages ? ' has-act' : '');
   applyTheme();
   document.querySelectorAll('nav.main button').forEach(b => b.setAttribute('aria-current', String(b.dataset.v === (view === 'plan' ? 'today' : view))));
@@ -1106,6 +1118,7 @@ function render(){
   mountClips();
   window.scrollTo(0, y);
   if (scrollToEl){ const el = document.querySelector(scrollToEl); scrollToEl = null; if (el) el.scrollIntoView({ block:'start' }); }
+  const cur = document.querySelector('.fstrip [aria-current="true"]'); if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - (cur.parentElement.clientWidth - cur.offsetWidth) / 2;
   renderTimer();
   keepAwake();
 }
@@ -1133,7 +1146,7 @@ function morePanel(s){
   const mode = data.prefs.view || 'pages';
   return `<div class="card more">
     <div class="r"><span>Ansicht</span><div class="seg"><button data-act="mode" data-v="pages" aria-pressed="${mode==='pages'}">Seiten</button><button data-act="mode" data-v="list" aria-pressed="${mode==='list'}">Liste</button></div></div>
-    <div class="r"><span>Runden</span>${roundsSeg(s.rounds)}</div>
+    ${s.unit === 'F' ? (mode === 'pages' && s.free.length ? '<div class="r"><button class="link" data-act="fend">Zum Abschluss der Einheit</button></div>' : '') : `<div class="r"><span>Runden</span>${roundsSeg(s.rounds)}</div>`}
     <div class="r"><button class="link" data-act="view" data-v="history">Verlauf ansehen</button><button class="link danger" data-act="discard">${armed === 'discard' ? 'Wirklich? Nochmal tippen.' : 'Einheit verwerfen'}</button></div></div>`;
 }
 const MORE_BTN = () => `<button class="morebtn" data-act="more" aria-label="Optionen" aria-expanded="${moreOpen}"><svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><circle cx="4" cy="11" r="2.2"/><circle cx="11" cy="11" r="2.2"/><circle cx="18" cy="11" r="2.2"/></svg></button>`;
@@ -1152,7 +1165,7 @@ const wakeNote = () => (!navigator.wakeLock || wakeFailed) ? `<p class="meta">De
 function stageView(id, name, s){
   if (!clipKey(id)) return figBig(id, name);
   const on = !!data.prefs.clip, sw = `<div class="seg stagesw">${[['','Figur'],['1','Video']].map(([v, t]) => `<button data-act="clipview" data-v="${v}" aria-pressed="${on === !!v}">${t}</button>`).join('')}</div>`;
-  return (on ? clipBox(id, clipExtra(id, s.entries[id])) : figBig(id, name)) + sw;
+  return (on ? clipBox(id, clipExtra(id, s.entries && s.entries[id])) : figBig(id, name)) + sw;
 }
 function renderSession(s){
   const st = steps(s);
@@ -1640,8 +1653,8 @@ document.addEventListener('click', e => {
     case 'rounds': { const n = +b.dataset.n; if (s){ setRounds(s, n); save(); } else startRounds = n; break; }
     case 'loc': startLoc = b.dataset.v; break;
     case 'start': moreOpen = false; data.active = newSession(b.dataset.unit, startRounds, startLoc); save(); window.scrollTo(0, 0); break;
-    case 'prev': goPage(s, s.page - 1); break;
-    case 'next': goPage(s, s.page + 1); break;
+    case 'prev': goPage(s, (s.page || 0) - 1); break;
+    case 'next': goPage(s, (s.page || 0) + 1); break;
     case 'pagedone': {
       const step = steps(s)[s.page];
       if (step.type === 'warmup'){ s.warmup = true; if (timer && timer.kind === 'work') stopTimer(); goPage(s, s.page + 1); }
@@ -1941,31 +1954,23 @@ function freeInfo(d){
   if (i) return { ...i, videos:FREE_PT[d.k] || [] };
   return { how:'', cues:[], feel:'', yt:d.n + ' richtig ausführen', videos:[] };
 }
-function freeInfoBlock(d, x){
+function freeInfoBlock(d, x, page){
   const i = freeInfo(d);
   const q = d.named && x.label ? x.label + ' Kabelzug richtig' : i.yt;
   const vids = ownLink(d.k) + withoutWiki(d.k, i.videos).map(vidLink).join('')
     + `<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer"><span class="play">${PLAY}</span><span>Videos auf YouTube<span class="meta">Suche: ${esc(q)}</span></span></a>`;
   const key = 'f:' + d.k;
-  return `<details class="info" data-info="${key}" ${infoOpen(key, false) ? 'open' : ''}><summary>${i.how ? 'Ausführung und Video' : 'Video'}</summary>
-    ${clipBox(d.k)}
+  return `<details class="info ${page ? 'card' : ''}" data-info="${key}" ${infoOpen(key, false) ? 'open' : ''}><summary>${i.how ? 'Ausführung und Video' : 'Video'}</summary>
+    ${page ? '' : clipBox(d.k)}
     ${i.how ? `<p>${esc(i.how)}</p><h3>Worauf achten</h3><ul>${i.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul><h3>Spüren solltest du es</h3><p>${esc(i.feel)}</p>` : ''}
     <div class="vids">${vids}</div>
     ${i.how ? '<p class="meta">Allgemeine Hinweise. Im Zweifel die Anleitung am Gerät oder vom Trainer vor Ort beachten.</p>' : ''}
   </details>`;
 }
 
-function renderFree(s){
-  let h = `<div class="stack"><header><h1>Freies Training</h1><p class="meta" style="margin-top:4px">${fmtDate(s.date)}, ${LOC[locOf(s)]}</p></header>`;
-  if (!s.free.length) h += `<p class="meta">Füg die erste Übung hinzu. Bei Geräten, die du schon einmal gemacht hast, übernimmt der Tracker Sätze, Wiederholungen und Gewicht vom letzten Mal.</p>`;
-  h += s.free.map((x, xi) => {
-    const d = freeDef(x.k), prev = lastFree(x.k, s.id);
-    const allDone = x.sets.length && x.sets.every(z => z.done);
-    return `<div class="card excard" id="fx${xi}">
-      <div class="cardhead">${figIcon(x.k, 64)}<div><div class="name">${esc(freeName(d, x))}</div><span class="tag">${allDone ? 'Erledigt ✓' : `${esc(d.g)}${d.tg ? `, ${esc(d.tg)}` : ''}`}</span></div></div>
-      <div class="qrline">${qrCodesFor(x.k).length ? `QR-Code gekoppelt · <button class="link" data-act="fqrunpair" data-x="${xi}">Kopplung lösen</button>` : `<button class="link" data-act="fqrpair" data-x="${xi}">Mit QR-Code am Gerät koppeln</button>`}</div>
-      ${d.named ? `<div class="row"><span class="lbl">Übung</span><input class="txtload" style="flex:1;min-width:0" data-ffield="label" data-x="${xi}" value="${esc(x.label)}" placeholder="z. B. Face Pull"></div>` : ''}
-      ${prev ? `<div class="last" style="margin:0">Letztes Mal (${fmtDate(prev.s.date)}): ${esc(prev.x.sets.filter(z => z.done).map(z => fmtSet(d, z)).join(', '))}</div>` : ''}
+// Sätze einer freien Übung, gleich in Seiten- und Listenansicht
+function freeSets(x, xi, d){
+  return `${d.named ? `<div class="row"><span class="lbl">Übung</span><input class="txtload" style="flex:1;min-width:0" data-ffield="label" data-x="${xi}" value="${esc(x.label)}" placeholder="z. B. Face Pull"></div>` : ''}
       <div class="fhead"><span></span><span>${freeSetUnit(d)}</span><span>${freeLoadLabel(d)}</span><span></span></div>
       ${x.sets.map((z, si) => `<div class="fset ${z.done ? 'isdone' : ''}">
         <span class="lbl">${d.t === 'cardio' ? '' : si+1}</span>
@@ -1974,14 +1979,66 @@ function renderFree(s){
         <button class="check sm" data-act="fdone" data-x="${xi}" data-s="${si}" aria-pressed="${z.done}" aria-label="Satz erledigt">✓</button>
       </div>`).join('')}
       <div class="setbtns">${d.t === 'cardio' ? '' : `<button class="btn ghost" data-act="fadd" data-x="${xi}">+ Satz</button>${x.sets.length > 1 ? `<button class="btn ghost" data-act="fpop" data-x="${xi}">− Satz</button>` : ''}`}<button class="btn ghost" style="flex:none;color:var(--warn)" data-act="frem" data-x="${xi}">Entfernen</button></div>
-      ${noteField(x.k)}
-      ${freeInfoBlock(d, x)}
+      ${noteField(x.k)}`;
+}
+const freeDone = x => x.sets.length > 0 && x.sets.every(z => z.done);
+const freeTag = (d, x) => freeDone(x) ? 'Erledigt ✓' : `${esc(d.g)}${d.tg ? `, ${esc(d.tg)}` : ''}`;
+function freeLast(s, x, d){
+  const prev = lastFree(x.k, s.id);
+  return prev ? `<div class="last" style="margin:0">Letztes Mal (${fmtDate(prev.s.date)}): ${esc(prev.x.sets.filter(z => z.done).map(z => fmtSet(d, z)).join(', '))}</div>` : '';
+}
+function freeQr(x, xi){
+  return `<div class="qrline">${qrCodesFor(x.k).length ? `QR-Code gekoppelt · <button class="link" data-act="fqrunpair" data-x="${xi}">Kopplung lösen</button>` : `<button class="link" data-act="fqrpair" data-x="${xi}">Mit QR-Code am Gerät koppeln</button>`}</div>`;
+}
+const freePaged = () => (data.prefs.view || 'pages') === 'pages';
+// Übung xi zeigen: als Seite oder in der Liste
+function showFree(s, xi){ freePick = false; moreOpen = false; if (freePaged()){ s.page = xi; window.scrollTo(0, 0); } else scrollToEl = '#fx' + xi; }
+const FREE_EMPTY = 'Füg die erste Übung hinzu. Bei Geräten, die du schon einmal gemacht hast, übernimmt der Tracker Sätze, Wiederholungen und Gewicht vom letzten Mal.';
+function renderFree(s){
+  if (freePaged()) return renderFreePage(s);
+  let h = `<div class="stack"><header class="exhead"><div><h1>Freies Training</h1><p>${fmtDate(s.date)}, ${LOC[locOf(s)]}</p></div>${MORE_BTN()}</header>${moreOpen ? morePanel(s) : ''}${sessionNotes(s)}`;
+  if (!s.free.length) h += `<p class="meta">${FREE_EMPTY}</p>`;
+  h += s.free.map((x, xi) => {
+    const d = freeDef(x.k);
+    return `<div class="card excard" id="fx${xi}">
+      <div class="cardhead">${figIcon(x.k, 64)}<div><div class="name">${esc(freeName(d, x))}</div><span class="tag">${freeTag(d, x)}</span></div></div>
+      ${freeQr(x, xi)}${freeLast(s, x, d)}${freeSets(x, xi, d)}${freeInfoBlock(d, x)}
     </div>`;
   }).join('');
   if (freePick) h += freePicker();
   else h += `<button class="btn wide big" data-act="fpick">+ Übung hinzufügen</button>`;
   h += finishCard(s);
   return h + '</div>';
+}
+// Seitenansicht: eine Übung pro Seite, oben eine Leiste zum direkten Springen
+function renderFreePage(s){
+  const n = s.free.length, p = Math.min(Math.max(s.page || 0, 0), n), x = s.free[p], end = !x && n > 0, pick = freePick;
+  const strip = n ? `<div class="fstrip">${s.free.map((y, i) => { const d = freeDef(y.k), nm = esc(freeName(d, y)); return `<button data-act="fgo" data-x="${i}" aria-current="${!pick && i === p}" aria-label="${nm}${freeDone(y) ? ', erledigt' : ''}">${figIcon(y.k, 40)}${freeDone(y) ? '<i>✓</i>' : ''}</button>`; }).join('')}<button class="add" data-act="fpick" aria-current="${pick}" aria-label="Übung hinzufügen">+</button></div>` : '';
+  const where = pick ? 'Übung hinzufügen' : x ? `Übung ${p + 1} von ${n}` : end ? 'Abschluss' : 'Noch keine Übung';
+  const d = x && freeDef(x.k), name = x ? freeName(d, x) : '';
+  let h = `<header class="stage"><div class="stagebar"><span class="grow">Freies Training</span><span>${where}</span>${MORE_BTN()}</div>${strip}${x && !pick ? stageView(x.k, esc(name), s) : ''}</header>
+    ${moreOpen ? morePanel(s) : ''}<div class="stack page">`;
+  const back = (act, off) => `<button class="backbtn" data-act="${act}" aria-label="Zurück" ${off ? 'disabled' : ''}><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l-7 7 7 7"/></svg></button>`;
+  let bar;
+  if (pick){
+    h += freePicker();
+    bar = `<div class="one"><button class="btn ghost" data-act="fpickclose">Zurück</button></div>`;
+  } else if (x){
+    const key = 'f:' + x.k, open = infoOpen(key, false);
+    h += `<div id="fx${p}" class="exhead"><div><h1 class="name ${name.length > 14 ? 'long' : ''}">${esc(name)}</h1><p>${freeTag(d, x)}</p></div>
+        <button class="playbtn" data-act="info" data-key="${key}" aria-expanded="${open}"><i>${PLAY}</i>Anleitung</button></div>
+      ${freeLast(s, x, d)}${open ? freeInfoBlock(d, x, true) : ''}
+      <div class="card">${freeSets(x, p, d)}</div>${freeQr(x, p)}${painRow(s)}${sessionNotes(s)}`;
+    bar = p < n - 1 ? `<div>${back('prev', p === 0)}<button class="btn" data-act="next">Weiter</button></div>`
+      : `<div class="three">${back('prev', p === 0)}<button class="btn" data-act="fpick">+ Übung</button><button class="btn ghost" data-act="next">Abschluss</button></div>`;
+  } else if (end){
+    h += `<h1>Geschafft?</h1>${sessionNotes(s)}${s.stopped || s.kneeFlag ? painRow(s) : ''}${finishCard(s, true)}`;
+    bar = `<div>${back('prev')}<button class="btn" data-act="finish">Einheit speichern</button></div>`;
+  } else {
+    h += `<h1>Freies Training</h1><p>${FREE_EMPTY}</p><button class="btn ghost wide qrbtn" data-act="fqr">${QR_ICON}QR-Code am Gerät scannen</button>`;
+    bar = `<div class="one"><button class="btn" data-act="fpick">+ Übung hinzufügen</button></div>`;
+  }
+  return h + `</div><div class="actbar">${bar}</div>`;
 }
 
 function freePicker(){
@@ -2083,9 +2140,9 @@ function handleQr(code){
     let xi = s.free.findIndex(f => f.k === key);
     if (xi < 0){ addFree(s, key); xi = s.free.length - 1; setStatus(`Erkannt: ${freeDef(key).n}. Werte vom letzten Mal sind eingetragen.`); }
     else setStatus(`Erkannt: ${freeDef(key).n} ist schon in dieser Einheit.`);
-    freePick = false; freeQuery = ''; freeNew = false; qrPending = null; infoState['f:' + key] = false; scrollToEl = '#fx' + xi;
+    freeQuery = ''; freeNew = false; qrPending = null; infoState['f:' + key] = false; showFree(s, xi);
   } else {
-    qrPending = code; freePick = true; freeQuery = ''; freeNew = false; scrollToEl = '#fpicker';
+    qrPending = code; freePick = true; freeQuery = ''; freeNew = false; if (freePaged()) window.scrollTo(0, 0); else scrollToEl = '#fpicker';
   }
   save(); render();
 }
@@ -2147,7 +2204,9 @@ document.addEventListener('click', e => {
       if (!confirm(`Kopplung von „${d.n}“ mit dem QR-Code lösen?`)) return;
       qrCodesFor(x.k).forEach(c => delete qrMap()[c]); setStatus('Kopplung gelöst.'); break;
     }
-    case 'fpick': qrPending = null; freePick = true; freeQuery = ''; freeNew = false; freeOpen = {}; freeEdit = null; scrollToEl = '#fpicker'; break;
+    case 'fpick': qrPending = null; freePick = true; freeQuery = ''; freeNew = false; freeOpen = {}; freeEdit = null; moreOpen = false; if (freePaged()) window.scrollTo(0, 0); else scrollToEl = '#fpicker'; break;
+    case 'fgo': freePick = false; qrPending = null; goPage(s, +b.dataset.x); break;
+    case 'fend': freePick = false; qrPending = null; goPage(s, s.free.length); break;
     case 'fgroup': { const g = b.dataset.g; freeOpen[g] = !(b.getAttribute('aria-expanded') === 'true'); if (freeQuery.trim()) { freeQuery = ''; freeOpen = { [g]: true }; } if (g === 'Eigene' && !freeOpen[g]) freeEdit = null; break; }
     case 'fedit': freeEdit = b.dataset.k; freeOpen['Eigene'] = true; break;
     case 'feditcancel': freeEdit = null; break;
@@ -2164,8 +2223,8 @@ document.addEventListener('click', e => {
       if (freeUsed(c.k)) c.hidden = true; else data.prefs.customEx = list.filter(z => z !== c);
       freeEdit = null; break;
     }
-    case 'fpickclose': qrPending = null; freePick = false; freeNew = false; freeEdit = null; break;
-    case 'fchoose': if (qrPending){ qrPair(qrPending, b.dataset.k); qrPending = null; } addFree(s, b.dataset.k); freePick = false; freeQuery = ''; freeNew = false; infoState['f:' + b.dataset.k] = false; scrollToEl = '#fx' + (s.free.length - 1); break;
+    case 'fpickclose': window.scrollTo(0, 0); qrPending = null; freePick = false; freeNew = false; freeEdit = null; break;
+    case 'fchoose': if (qrPending){ qrPair(qrPending, b.dataset.k); qrPending = null; } addFree(s, b.dataset.k); freePick = false; freeQuery = ''; freeNew = false; infoState['f:' + b.dataset.k] = false; showFree(s, s.free.length - 1); break;
     case 'fnew': freeNew = true; break;
     case 'fnewtype': data.prefs.newType = b.dataset.v; { const n = document.getElementById('fnewName'); if (n) freeQuery = n.value; } break;
     case 'fnewsave': {
@@ -2174,9 +2233,11 @@ document.addEventListener('click', e => {
       const key = 'c_' + uid();
       data.prefs.customEx = [...(data.prefs.customEx || []), { k:key, n:name, tg:'', t:data.prefs.newType || 'machine' }]; regPlanEx();
       if (qrPending){ qrPair(qrPending, key); qrPending = null; }
-      addFree(s, key); freePick = false; freeNew = false; freeQuery = ''; scrollToEl = '#fx' + (s.free.length - 1); break;
+      addFree(s, key); freeNew = false; freeQuery = ''; showFree(s, s.free.length - 1); break;
     }
-    case 'frem': s.free.splice(+b.dataset.x, 1); break;
+    case 'frem':
+      if (x.sets.some(z => z.done) && !confirm(`„${freeName(d, x)}“ mit den abgehakten Sätzen aus dieser Einheit entfernen?`)) return;
+      s.free.splice(+b.dataset.x, 1); if (s.page) s.page = Math.min(s.page, Math.max(0, s.free.length - 1)); if (freePaged()) window.scrollTo(0, 0); break;
     case 'finc': case 'fdec': {
       const step = d.t === 'time' ? 5 : 1;
       x.sets[si].reps = Math.max(0, x.sets[si].reps + (act === 'finc' ? step : -step)); break;

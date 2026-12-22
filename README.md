@@ -29,6 +29,7 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **Übersichtliche Auswahl:** Die Gruppen in der Übungsauswahl sind eingeklappt und lassen sich einzeln aufklappen. Bei einer Suche werden alle Treffer direkt angezeigt.
 - **Eigene Übungen bearbeiten:** Eine eigene Übung nach links wischen, dann *Bearbeiten* (Name, Art) oder *Löschen*. Bereits gespeicherte Einheiten mit der Übung bleiben erhalten.
 - **QR-Codes an den Geräten:** Mit *QR-Code am Gerät scannen* in der Übungsauswahl oder *QR scannen* auf der Startseite öffnet sich die Kamera. Ein neuer Code wird mit der Übung gekoppelt, die du danach auswählst. Ein bereits gekoppelter Code öffnet die Übung direkt, mit Sätzen und Gewicht vom letzten Mal. Koppeln geht auch aus einer Übung heraus (*Mit QR-Code am Gerät koppeln*), dort lässt sich die Kopplung auch wieder lösen. Klappt die Live-Kamera nicht, kann man stattdessen ein Foto vom Code aufnehmen. Kopplungen, eigene Übungen, Notizen und Planänderungen sind im Backup enthalten und werden beim Wiederherstellen ergänzt. Die QR-Erkennung nutzt die eingebettete Bibliothek [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0).
+- **Seitenansicht:** Wie im Trainingsplan hat jede Übung eine eigene Seite mit Figur oder Video oben. Über die Leiste mit allen Übungen springt man direkt zu einer anderen, etwa bei Supersätzen. Frühere Übungen lassen sich jederzeit nachträglich ändern. Die Listenansicht gibt es weiterhin über den Punkte-Knopf, die Wahl gilt auch für den Trainingsplan.
 - **Eingabe:** Pro Satz Wiederholungen und Gewicht in einer Zeile, Sätze hinzufügen oder entfernen. Bei Cardio Dauer und Strecke.
 - **Vom letzten Mal:** Satzanzahl, Wiederholungen und Gewicht werden beim nächsten Mal übernommen.
 - **Anleitung und Video** zu jedem Gerät, wie im Trainingsplan.
@@ -83,7 +84,7 @@ Worauf man achten sollte:
 
 ## Videos
 
-**Clips in der App:** Für 25 Übungen liegen kurze, stumme Clips im Ordner `videos/`. Auf der Übungsseite schaltet man oben zwischen *Figur* und *Video* um, die Wahl bleibt gespeichert. Im freien Training steht der Clip in der Anleitung. Die Clips laufen in Schleife, ein Tippen hält sie an, *Zeitlupe* halbiert das Tempo. Geladen wird ein Clip erst beim Ansehen. Danach bleibt er am Gerät und läuft auch offline. Wo ein Clip von der Übung abweicht, steht das darunter.
+**Clips in der App:** Für 25 Übungen liegen kurze, stumme Clips im Ordner `videos/`. Auf der Übungsseite schaltet man oben zwischen *Figur* und *Video* um, die Wahl bleibt gespeichert. In der Listenansicht steht der Clip in der Anleitung. Die Clips laufen in Schleife, ein Tippen hält sie an, *Zeitlupe* halbiert das Tempo. Geladen wird ein Clip erst beim Ansehen. Danach bleibt er am Gerät und läuft auch offline. Wo ein Clip von der Übung abweicht, steht das darunter.
 
 Die Clips stammen von Goulart und wurden über [wger.de](https://wger.de) veröffentlicht. Sie wurden gekürzt, verkleinert und vom Ton befreit und stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de). Quellen je Clip: [`videos/quellen.json`](videos/quellen.json), Lizenzhinweis: [`videos/LIZENZ.md`](videos/LIZENZ.md).
 
