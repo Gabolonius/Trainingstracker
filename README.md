@@ -88,9 +88,7 @@ Worauf man achten sollte:
 
 Die Clips stammen von Goulart und wurden über [wger.de](https://wger.de) veröffentlicht. Sie wurden gekürzt, verkleinert und vom Ton befreit und stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de). Quellen je Clip: [`videos/quellen.json`](videos/quellen.json), Lizenzhinweis: [`videos/LIZENZ.md`](videos/LIZENZ.md).
 
-**YouTube:** Für die Übungen des Trainingsplans, Calisthenics und Miniband gibt es ausgesuchte, anhand von Standbildern geprüfte YouTube-Videos, überwiegend auf Deutsch. Sie spielen im erweiterten Datenschutzmodus (`youtube-nocookie.com`) direkt in der App und brauchen Internet. Bei Wadenheben, Bridges und Einbeinstand passt sich das Video an die gewählte Variante an. Die Videos gehören den jeweiligen Anbietern.
-
-**MuscleWiki:** Geräte ohne eigenen Clip verlinken die Anleitung auf [MuscleWiki](https://musclewiki.com/de-de/). Die Videos dort lassen sich am iPhone nicht abspielen.
+**YouTube:** Zu jeder Übung des freien Trainings und fast jeder Übung des Trainingsplans gibt es ausgesuchte, anhand von Standbildern geprüfte YouTube-Videos, überwiegend auf Deutsch. Für viele Geräte zeigen sie genau das jeweilige Technogym-Modell. Sie spielen im erweiterten Datenschutzmodus (`youtube-nocookie.com`) direkt in der App und brauchen Internet. Bei Wadenheben, Bridges und Einbeinstand passt sich das Video an die gewählte Variante an. Die Videos gehören den jeweiligen Anbietern.
 
 ## Gestaltung
 
