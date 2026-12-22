@@ -1,6 +1,6 @@
 # Trainingstracker
 
-Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begleiten und zu dokumentieren. Die ganze App steckt in einer Datei (`index.html`), ohne eigenen Server, ohne Anmeldung und ohne externe Abhängigkeiten. Dazu kommt ein kleines Skript für den Offline-Start (`sw.js`).
+Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begleiten und zu dokumentieren. Die ganze App steckt in einer Datei (`index.html`), ohne eigenen Server, ohne Anmeldung und ohne externe Abhängigkeiten. Dazu kommen ein kleines Skript für den Offline-Start (`sw.js`) und kurze Übungsclips (`videos/`).
 
 **App öffnen:** https://gabolonius.github.io/Trainingstracker/
 
@@ -17,7 +17,7 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **Übernahme:** Gewicht, Gerät und Variante werden aus der letzten Einheit übernommen.
 - **Steigerung:** Wer in allen Runden 12 Wiederholungen schafft, bekommt einen Hinweis zum Steigern. Danach geht es wieder bei 6 los.
 - **Timer:** Es gibt Timer fürs Aufwärmen, für Übungen auf Zeit (z. B. Einbeinstand, links und rechts) und für die Pausen. Das Signal am Ende mischt sich mit laufender Musik, statt sie zu pausieren. Ist das iPhone auf lautlos gestellt, bleibt es stumm.
-- **Infos zu jeder Übung** (Knopf *Anleitung*): Ausführung, worauf zu achten ist, welche Muskeln arbeiten, sowie Links zu kurzen Videos und eine YouTube-Suche.
+- **Infos zu jeder Übung** (Knopf *Anleitung*): Ausführung, worauf zu achten ist, welche Muskeln arbeiten, sowie Videos direkt in der App und eine YouTube-Suche.
 - **Bestwerte und Rückblick:** Ein neuer Bestwert wird sofort gemeldet. Nach dem Speichern gibt es einen Rückblick mit Dauer, Übungen, Sätzen und Bestwerten. Verglichen werden nur gleiche Varianten.
 - **Schmerz-Vermerk während des Trainings** und eine Bewertung am Ende auf 5-stufigen Skalen.
 
@@ -40,9 +40,9 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **PDF-Bericht für die Physiotherapie:** Kennzahlen, Schmerzverlauf, Fortschritt je Übung, Notizen und aktueller Plan für den gewählten Zeitraum. Er entsteht direkt am Gerät und wird nur über das Teilen-Menü weitergegeben.
 - **Verlauf:** Alle Einheiten mit Details.
 - **Hell und Dunkel:** folgt der Einstellung des iPhones oder lässt sich unter *Verlauf → Darstellung* fest wählen.
-- **Offline:** Nach dem ersten Öffnen mit Internet startet die App auch ohne Verbindung. Ob das eingerichtet ist, steht unter *Verlauf → Sicherung*. Nur Videos und Updates brauchen Internet.
+- **Offline:** Nach dem ersten Öffnen mit Internet startet die App auch ohne Verbindung. Ob das eingerichtet ist, steht unter *Verlauf → Sicherung*. Übungsclips laufen offline, sobald man sie einmal angesehen hat. YouTube und Updates brauchen Internet.
 - **Bildschirm bleibt an,** solange eine Einheit offen ist (sofern das Gerät es unterstützt).
-- **Aufgeklappte Anleitungen und Scrollposition bleiben erhalten,** auch wenn man kurz ein Video im Browser öffnet und zurückkehrt.
+- **Aufgeklappte Anleitungen und Scrollposition bleiben erhalten,** auch wenn man die App kurz verlässt und zurückkehrt.
 
 ## Am iPhone einrichten
 
@@ -83,11 +83,13 @@ Worauf man achten sollte:
 
 ## Videos
 
-Für die Übungen des Trainingsplans verlinkt die App ausgesuchte YouTube-Videos auf Deutsch, überwiegend von Physiotherapie-Praxen, Kliniken und Fitnessstudios (z. B. Holmes Place, Crimefood, Physio-Aktiv). Die Auswahl wurde anhand von Standbildern geprüft. Bei Wadenheben, Bridges und Einbeinstand passt sich das Video an die gewählte Variante an.
+**Clips in der App:** Für 25 Übungen liegen kurze, stumme Clips im Ordner `videos/`. Auf der Übungsseite schaltet man oben zwischen *Figur* und *Video* um, die Wahl bleibt gespeichert. Im freien Training steht der Clip in der Anleitung. Die Clips laufen in Schleife, ein Tippen hält sie an, *Zeitlupe* halbiert das Tempo. Geladen wird ein Clip erst beim Ansehen. Danach bleibt er am Gerät und läuft auch offline. Wo ein Clip von der Übung abweicht, steht das darunter.
 
-Für die Calisthenics-Übungen im freien Training gibt es ebenfalls ausgesuchte, anhand von Standbildern geprüfte YouTube-Videos. Bei den übrigen Einträgen im freien Training verlinkt die App die Anleitung auf [MuscleWiki](https://musclewiki.com/de-de/). Die Videos auf MuscleWiki lassen sich am iPhone allerdings nicht abspielen, weil deren Server sie nicht iOS-tauglich ausliefert. Für die Geräteübungen sind ausgesuchte YouTube-Videos geplant. Bis dahin gibt es bei jeder Übung eine YouTube-Suche.
+Die Clips stammen von Goulart und wurden über [wger.de](https://wger.de) veröffentlicht. Sie wurden gekürzt, verkleinert und vom Ton befreit und stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de). Quellen je Clip: [`videos/quellen.json`](videos/quellen.json), Lizenzhinweis: [`videos/LIZENZ.md`](videos/LIZENZ.md).
 
-Die Videos gehören den jeweiligen Anbietern, die App verlinkt sie nur.
+**YouTube:** Für die Übungen des Trainingsplans, Calisthenics und Miniband gibt es ausgesuchte, anhand von Standbildern geprüfte YouTube-Videos, überwiegend auf Deutsch. Sie spielen im erweiterten Datenschutzmodus (`youtube-nocookie.com`) direkt in der App und brauchen Internet. Bei Wadenheben, Bridges und Einbeinstand passt sich das Video an die gewählte Variante an. Die Videos gehören den jeweiligen Anbietern.
+
+**MuscleWiki:** Geräte ohne eigenen Clip verlinken die Anleitung auf [MuscleWiki](https://musclewiki.com/de-de/). Die Videos dort lassen sich am iPhone nicht abspielen.
 
 ## Gestaltung
 

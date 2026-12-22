@@ -177,6 +177,36 @@ details.info[open] summary::after,.fgrp[aria-expanded="true"] .cnt::after{transf
 .vid .fig{flex:none}
 .vid .meta{display:block}
 
+/* Clips und YouTube */
+.clipfig{margin:12px 0}
+.clip{border-radius:22px;overflow:hidden;background:#10201a;position:relative}
+.clipin,.clipin video{position:absolute;inset:0;width:100%;height:100%}
+.clipin video{object-fit:cover;display:block}
+.clipfig figcaption{font-size:.8rem;color:var(--muted);font-weight:500;margin-top:8px;line-height:1.35}
+.clipfig figcaption b{color:var(--ink);font-weight:700;display:block;font-size:.92rem}
+.clipfig figcaption a{color:inherit}
+.cplay{display:none;position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border:0;border-radius:34px;background:rgba(255,255,255,.94);color:#17332B;align-items:center;justify-content:center}
+.cplay svg{width:26px;height:26px}
+.clipin.paused:not(.fail) .cplay{display:flex}
+.cslow{position:absolute;right:10px;bottom:10px;min-height:44px;border:0;border-radius:22px;padding:0 16px;background:rgba(10,22,17,.78);color:#fff;font-weight:700;font-size:.92rem}
+.cslow[aria-pressed="true"]{background:#fff;color:#17332B}
+.cfail{display:none;position:absolute;inset:0;background:#10201a;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;font-weight:600}
+.cfail button{border:0;border-radius:22px;min-height:44px;padding:0 18px;background:#fff;color:#17332B;font-weight:700}
+.clipin.fail .cfail{display:flex}
+.clipin.fail .cslow{display:none}
+.stage .clipfig{margin:12px 0 0}
+.stagesw{margin:10px auto 0;width:220px;background:var(--surface)}
+.stagesw button[aria-pressed="true"]{background:var(--unit);color:var(--on)}
+.stage .figbig + .stagesw{margin-top:6px}
+#ytbox{position:fixed;inset:0;z-index:90;background:#0B1310;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(12px + var(--safet)) 0 calc(16px + var(--safeb))}
+.ytbar{display:flex;align-items:center;gap:12px;padding:0 20px}
+.ytbar b{flex:1;font-size:1.05rem;line-height:1.3}
+.ytbar .btn{background:#fff;color:#17332B;min-height:48px}
+.ytframe{width:100%;max-width:1100px;margin:0 auto;aspect-ratio:16/9;max-height:72vh;background:#000}
+.ytframe iframe{width:100%;height:100%;border:0;display:block}
+.ytout{color:#fff;text-align:center;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center}
+body.noscroll{overflow:hidden}
+
 /* Freies Training */
 .tag{font-size:.86rem;font-weight:600;color:var(--muted)}
 .qrline{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(--muted);flex-wrap:wrap}
@@ -300,7 +330,7 @@ textarea.auto{resize:none;overflow:hidden;display:block;min-height:46px}
 </script>
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-22d';
+const APP_VERSION = '2026-12-22e';
 let updateAvail = false, offlineReady = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -550,7 +580,7 @@ function backupCard(){
     <p class="meta">${where} ${when} Ein Backup ist eine Datei mit allen Einheiten, die du z. B. in iCloud Drive ablegst. Beim Wiederherstellen werden fehlende Einheiten ergänzt, nichts wird überschrieben.</p>
     <div class="btns"><button class="btn" data-act="backup">Backup erstellen</button><button class="btn ghost" data-act="restore">Backup wiederherstellen</button></div>
     <input type="file" id="restoreFile" accept="application/json,.json">
-    ${inClaude ? '' : `<p class="meta">${offlineReady ? 'Offline bereit: Die App startet auch ohne Internet. Nur Videos und Updates brauchen eine Verbindung.' : 'Noch nicht offline bereit. Öffne die App einmal mit Internetverbindung.'}</p>`}
+    ${inClaude ? '' : `<p class="meta">${offlineReady ? 'Offline bereit: Die App startet auch ohne Internet. Übungsclips laufen offline, sobald du sie einmal angesehen hast. YouTube und Updates brauchen eine Verbindung.' : 'Noch nicht offline bereit. Öffne die App einmal mit Internetverbindung.'}</p>`}
     <div class="painrow"><span class="meta">Version ${APP_VERSION}</span><button class="link" data-act="checkupd">Nach Update suchen</button></div>${updateAvail ? `<button class="btn" data-act="loadnew">Neue Version laden</button>` : ''}</section>`;
 }
 function updateHint(){
@@ -827,25 +857,133 @@ function videosFor(id, e){
   }
   return ex.videosBy[e.variant] || Object.values(ex.videosBy)[0];
 }
-const MW_MP4 = {"balance-3-single-leg-bosu-ball": ["male-Recovery-balance-3-single-leg-bosu-ball-front.mp4", "male-Recovery-balance-3-single-leg-bosu-ball-side.mp4"], "band-pallof-press": ["male-Band-band-pallof-press-front.mp4", "male-Band-band-pallof-press-side.mp4"], "glute-bridge": ["male-Bodyweight-glute-bridge-front.mp4", "male-Bodyweight-glute-bridge-side.mp4"], "calf-raise-1b-bilateral-floor": ["male-Recovery-calf-raise-1b-bilateral-floor-front.mp4", "male-Recovery-calf-raise-1b-bilateral-floor-side.mp4"], "barbell-deadlift": ["male-Barbell-barbell-deadlift-front.mp4", "male-Barbell-barbell-deadlift-side.mp4"], "cable-low-single-arm-lateral-raise": ["male-Cables-cable-lateral-raise-front.mp4", "male-Cables-cable-lateral-raise-side.mp4"], "single-leg-glute-bridge": ["male-Bodyweight-single-leg-glute-bridge-front.mp4", "male-Bodyweight-single-leg-glute-bridge-side.mp4"], "dumbbell-lateral-raise": ["male-Dumbbells-dumbbell-lateral-raise-front.mp4", "male-Dumbbells-dumbbell-lateral-raise-side.mp4"], "machine-rear-deltoid-row": ["male-Machine-machine-rear-deltoid-row-front.mp4", "male-Machine-machine-rear-deltoid-row-side.mp4"], "stair-climber": ["male-Cardio-stair-climber-front.mp4", "male-Cardio-stair-climber-side.mp4"], "machine-chest-press": ["male-Machine-machine-chest-press-front.mp4", "male-Machine-machine-chest-press-side.mp4"], "machine-glute-kickback": ["male-Machine-machine-glute-kickback-front.mp4", "male-Machine-machine-glute-kickback-side.mp4"], "machine-back-extension": ["male-Machine-machine-back-extension-front.mp4", "male-Machine-machine-back-extension-side.mp4"], "machine-neutral-row": ["male-Machine-machine-neutral-row-front.mp4", "male-Machine-machine-neutral-row-side.mp4"], "barbell-bench-press": ["male-barbell-bench-press-front.mp4", "male-barbell-bench-press-side_KciuhbB.mp4"], "calf-raise-2a-eccentric-unilateral-floor": ["male-Recovery-calf-raise-2a-eccentric-unilateral-floor-front.mp4", "male-Recovery-calf-raise-2a-eccentric-unilateral-floor-side.mp4"], "cable-single-leg-laying-leg-curl": ["male-Cables-cable-single-leg-laying-leg-curl-front.mp4", "male-Cables-cable-single-leg-laying-leg-curl-side.mp4"], "machine-assisted-narrow-pull-up": ["male-Machine-machine-assisted-narrow-pull-up-front.mp4", "male-Machine-machine-assisted-narrow-pull-up-side.mp4"], "dumbbell-forward-lunge": ["male-Dumbbells-dumbbell-forward-lunge-front.mp4", "male-Dumbbells-dumbbell-forward-lunge-side.mp4"], "machine-seated-calf-raises": ["male-machine-seated-calf-raise-front.mp4", "male-machine-seated-calf-raise-side.mp4"], "dumbbell-single-arm-row": ["male-Dumbbells-dumbbell-single-arm-row-front.mp4", "male-Dumbbells-dumbbell-single-arm-row-side.mp4"], "barbell-squat": ["male-Barbell-barbell-squat-front.mp4", "male-Barbell-barbell-squat-side.mp4"], "machine-hip-adduction": ["male-Machine-machine-hip-adduction-front.mp4", "male-Machine-machine-hip-adduction-side.mp4"], "kettlebell-goblet-squat": ["male-Kettlebells-kettlebell-goblet-squat-front.mp4", "male-Kettlebells-kettlebell-goblet-squat-side.mp4"], "forward-lunge": ["male-bodyweight-forward-lunge-front_zb4K50d.mp4", "male-bodyweight-forward-lunge-side_4k0dfH0.mp4"], "neutral-pulldown": ["male-Machine-neutral-pulldown-front.mp4", "male-Machine-neutral-pulldown-side.mp4"], "calf-raise-2b-unilateral-floor": ["male-Recovery-calf-raise-2b-unilateral-floor-front.mp4", "male-Recovery-calf-raise-2b-unilateral-floor-side.mp4"], "machine-overhead-tricep-extension": ["male-Machine-machine-overhead-tricep-extension-front.mp4", "male-Machine-machine-overhead-tricep-extension-side.mp4"], "kettlebell-romanian-deadlift": ["male-Kettlebells-romanian-deadlift-front.mp4", "male-Kettlebells-romanian-deadlift-side.mp4"], "machine-tricep-pushdown": ["male-Machine-machine-tricep-pushdown-front.mp4", "male-Machine-machine-tricep-pushdown-side.mp4"], "machine-leg-extension": ["male-machine-leg-extension-front.mp4", "male-machine-leg-extension-side.mp4"], "machine-bicep-curl": ["male-Machine-machine-bicep-curl-front.mp4", "male-Machine-machine-bicep-curl-side.mp4"], "pull-ups": ["male-bodyweight-pullup-front.mp4", "male-bodyweight-pullup-side.mp4"], "machine-seated-leg-curl": ["male-Machine-machine-seated-leg-curl-front.mp4", "male-Machine-machine-seated-leg-curl-side.mp4"], "machine-pulldown": ["male-machine-pulldown-front.mp4", "male-machine-pulldown-side.mp4"], "machine-crunch": ["male-Machine-machine-crunch-front.mp4", "male-Machine-machine-crunch-side.mp4"], "machine-pec-fly": ["male-Machine-machine-pec-fly-front.mp4", "male-Machine-machine-pec-fly-side.mp4"], "treadmill-walk": ["male-Cardio-treadmill-walk-front.mp4", "male-Cardio-treadmill-walk-side.mp4"], "machine-leg-press": ["male-Machine-machine-leg-press-front.mp4", "male-Machine-machine-leg-press-side.mp4"], "forearm-plank": ["male-Bodyweight-forearm-plank-front.mp4", "male-Bodyweight-forearm-plank-side.mp4"], "machine-reverse-fly": ["male-Machine-machine-reverse-fly-front.mp4", "male-Machine-machine-reverse-fly-side.mp4"], "machine-standing-calf-raises": ["male-machine-standing-calf-raises-front.mp4", "male-machine-standing-calf-raises-side.mp4"], "bodyweight-single-leg-balance-stable": ["male-Bodyweight-bodyweight-single-leg-balance-stable-front.mp4", "male-Bodyweight-bodyweight-single-leg-balance-stable-side.mp4"], "eversions": ["male-Recovery-eversions-front.mp4", "male-Recovery-eversions-side.mp4"], "push-up": ["male-Bodyweight-push-up-front.mp4", "male-Bodyweight-push-up-side.mp4"], "elliptical": ["male-Cardio-elliptical-front.mp4", "male-Cardio-elliptical-side.mp4"], "machine-hip-abduction": ["male-Machine-machine-hip-abduction-front.mp4", "male-Machine-machine-hip-abduction-side.mp4"], "machine-hip-and-glute-kickback": ["male-Machine-machine-hip-and-glute-kickback-front.mp4", "male-Machine-machine-hip-and-glute-kickback-side.mp4"], "stationary-bike": ["male-Cardio-stationary-bike-front.mp4", "male-Cardio-stationary-bike-side.mp4"], "cardio-row-erg-rower": ["male-Cardio-cardio-row-erg-rower-front.mp4", "male-Cardio-cardio-row-erg-rower-side.mp4"], "machine-overhand-overhead-press": ["male-Machine-machine-overhand-overhead-press-front.mp4", "male-Machine-machine-overhand-overhead-press-side.mp4"], "mini-band-squat": ["male-Band-mini-band-squat-front.mp4", "male-Band-mini-band-squat-side.mp4"]};
-const MW_VID = 'https://musclewiki.com/api-next/videos/';
 const PLAY = '<svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 2.5v13l11-6.5z"/></svg>';
+/* ---------- Übungsclips aus videos/ ---------- */
+// Clips von Goulart über wger.de, CC BY-SA 4.0, siehe videos/LIZENZ.md. s = Quelle, w/h = Maße, b = Dateigröße (dient als Version)
+const CLIPS = {
+  legpress:{ s:'https://wger.de/media/exercise-video/371/ead7ed04-41e9-46f2-86c4-72694229ba72.mp4', w:960, h:540, b:421878 },
+  legcurl:{ s:'https://wger.de/media/exercise-video/366/b230ec0b-1c08-4578-9d27-7e7fd5ff6392.mp4', w:960, h:540, b:500561 },
+  pronecurl:{ s:'https://wger.de/media/exercise-video/365/61c8c988-2a61-4254-b992-52f68b822eff.mp4', w:960, h:540, b:493824 },
+  abductor:{ s:'https://wger.de/media/exercise-video/1748/a98aa4e6-59be-44f0-83a6-f389e7395d8a.mp4', w:960, h:540, b:568218 },
+  calfm:{ s:'https://wger.de/media/exercise-video/622/53776e4d-a2f3-4042-b3c1-b0f2be2d99af.mp4', w:960, h:540, b:234748 },
+  calf:{ s:'https://wger.de/media/exercise-video/622/1eb8afcb-4c81-49d1-87be-bccec261473e.mp4', w:960, h:540, b:498106 },
+  latmachine:{ s:'https://wger.de/media/exercise-video/355/f4e760e3-bc34-4aa1-a1b4-650a07338377.mp4', w:960, h:540, b:436673 },
+  vertical:{ s:'https://wger.de/media/exercise-video/2623/a04b82ad-1c7f-4d11-92d1-45984f343f39.mp4', w:960, h:540, b:410219 },
+  lowrow:{ s:'https://wger.de/media/exercise-video/1117/164a6d0d-dacf-44f3-81f1-8e74a35b0300.mp4', w:960, h:540, b:420500 },
+  upperback:{ s:'https://wger.de/media/exercise-video/1725/e5b7deff-3201-4e96-a6f9-64f0a316dd02.mp4', w:960, h:540, b:554495 },
+  shoulderpress:{ s:'https://wger.de/media/exercise-video/543/73d2d156-0e3d-4a2b-8849-a3365863e83a.mp4', w:960, h:540, b:415819 },
+  delts:{ s:'https://wger.de/media/exercise-video/1744/578887d2-b964-47f7-85a3-5bc77485c491.mp4', w:960, h:540, b:414567 },
+  reversefly:{ s:'https://wger.de/media/exercise-video/1775/a0d24896-15c7-402b-ab00-3c8289b62615.mp4', w:960, h:540, b:338395 },
+  armcurl:{ s:'https://wger.de/media/exercise-video/465/994a909a-8780-4685-a131-d40075b010bf.mp4', w:960, h:540, b:369205 },
+  pectoral:{ s:'https://wger.de/media/exercise-video/1922/ca41bcdc-e07b-40d3-a8c5-49cc59713710.MP4', w:960, h:540, b:536817 },
+  rdl:{ s:'https://wger.de/media/exercise-video/507/d665fe2c-ffc7-4479-af26-39a579593fa2.mp4', w:960, h:540, b:939733 },
+  bbsquat:{ s:'https://wger.de/media/exercise-video/615/dbc67ee7-f6a1-4805-acc4-3303365fa72d.mp4', w:960, h:540, b:824855 },
+  lunge:{ s:'https://wger.de/media/exercise-video/205/93b5f6bd-bddc-4a47-9a7c-f1be45c52b1c.mp4', w:960, h:540, b:390727 },
+  lateral:{ s:'https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4', w:960, h:540, b:531822 },
+  pullup:{ s:'https://wger.de/media/exercise-video/475/11ab2a25-ca6b-481f-9161-1043c17e2534.mp4', w:960, h:540, b:533764 },
+  dips:{ s:'https://wger.de/media/exercise-video/194/5a211a6c-18e4-4a71-ba99-a957f5eb53b0.mp4', w:960, h:540, b:806833 },
+  bulgarian:{ s:'https://wger.de/media/exercise-video/1706/b49070e3-e460-4ad5-be17-fbcaa13ba6e9.mp4', w:960, h:540, b:361545 },
+  deadlift:{ s:'https://wger.de/media/exercise-video/184/264851ae-0fa3-4ff8-9f55-4208c7fe1f2d.mp4', w:960, h:540, b:713339 },
+  bench:{ s:'https://wger.de/media/exercise-video/73/cecd0535-c81e-4b13-a3bf-a54aeb6e784f.mp4', w:960, h:528, b:812439 },
+  dbrow:{ s:'https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4', w:960, h:540, b:412976 }
+};
+const CLIP_LIC = 'https://creativecommons.org/licenses/by-sa/4.0/deed.de';
+const CLIP_ALIAS = { bwlunge:'lunge' };
+// Hinweise, wo der Clip von der Übung in der App abweicht
+const CLIP_NOTE = { lunge:'Ausfallschritt im Stand: auf und ab, ohne Schritt nach vorne.', calfm:'Auf einer Stufe im Gestell statt an der Wadenmaschine.', pectoral:'Ähnliche Bewegung, hier am Kabelzug.', lowrow:'Hier am Kabelzug.', upperback:'Rudern am Gerät mit Brustpolster.' };
+const clipKey = id => { const k = CLIP_ALIAS[id] || id; return CLIPS[k] ? k : ''; };
+function clipBox(id, extra){
+  const k = clipKey(id), c = CLIPS[k]; if (!k) return '';
+  const note = [CLIP_NOTE[k], extra].filter(Boolean).join(' ');
+  return `<figure class="clipfig"><div class="clip" data-clip="${k}" style="aspect-ratio:${c.w}/${c.h}"></div>
+    <figcaption>${note ? `<b>${note}</b> ` : ''}Video: <a href="${c.s}" target="_blank" rel="noopener noreferrer">Goulart, über wger.de</a>, <a href="${CLIP_LIC}" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, gekürzt</figcaption></figure>`;
+}
+// Beim ersten Ansehen laden und am Gerät ablegen, danach läuft der Clip auch offline
+async function loadClip(k){
+  const url = new URL(`videos/${k}.mp4?v=${CLIPS[k].b}`, location.href).href;
+  let store = null; try{ store = window.caches ? await caches.open('trainingstracker-videos') : null; }catch(e){}
+  let r = store && await store.match(url).catch(() => null);
+  if (!r){
+    r = await fetch(url); if (r.status !== 200) throw new Error('HTTP ' + r.status);
+    if (store) store.put(url, r.clone()).catch(() => {});
+  }
+  return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type:'video/mp4' }));
+}
+const clipEls = new Map();   // Clips überleben das Neuzeichnen der Seite, sonst beginnen sie bei jedem Tippen von vorne
+let clipSlow = false;
+function playClip(el){ const p = el.v.play(); if (p) p.then(() => el.classList.remove('paused')).catch(() => el.classList.add('paused')); }
+function startClip(el, k){
+  el.classList.remove('fail', 'paused');
+  loadClip(k).then(url => { if (!el.isConnected){ URL.revokeObjectURL(url); return; } el.url = url; el.v.src = url; el.v.playbackRate = el.v.defaultPlaybackRate = clipSlow ? .5 : 1; if (matchMedia('(prefers-reduced-motion:reduce)').matches) el.classList.add('paused'); else playClip(el); })
+    .catch(() => el.classList.add('fail'));
+}
+function makeClip(k){
+  const el = document.createElement('div'); el.className = 'clipin';
+  el.innerHTML = `<video muted loop playsinline preload="none" disablepictureinpicture poster="videos/${k}.jpg" aria-label="Video der Übung"></video>
+    <button class="cplay" aria-label="Abspielen">${PLAY}</button><button class="cslow" aria-pressed="${clipSlow}">Zeitlupe</button>
+    <div class="cfail"><span>Dieses Video braucht beim ersten Mal Internet.</span><button>Nochmal versuchen</button></div>`;
+  const v = el.v = el.querySelector('video'); v.muted = true;
+  v.addEventListener('error', () => { if (v.src) el.classList.add('fail'); });
+  const toggle = () => { if (v.paused) playClip(el); else { v.pause(); el.classList.add('paused'); } };
+  v.addEventListener('click', toggle); el.querySelector('.cplay').addEventListener('click', toggle);
+  el.querySelector('.cslow').addEventListener('click', e => { clipSlow = !clipSlow; clipEls.forEach(x => { x.v.playbackRate = x.v.defaultPlaybackRate = clipSlow ? .5 : 1; x.querySelector('.cslow').setAttribute('aria-pressed', clipSlow); }); });
+  el.querySelector('.cfail button').addEventListener('click', () => startClip(el, k));
+  startClip(el, k);
+  return el;
+}
+function mountClips(){
+  const count = {}, used = new Set();
+  document.querySelectorAll('[data-clip]').forEach(box => {
+    const k = box.dataset.clip, n = count[k] = (count[k] || 0) + 1, id = k + '#' + n, det = box.closest('details');
+    if (det && !det.open) return;
+    used.add(id);
+    let el = clipEls.get(id); if (!el){ el = makeClip(k); clipEls.set(id, el); }
+    if (el.parentNode !== box){ box.appendChild(el); if (el.v.src && !el.classList.contains('paused')) playClip(el); }
+  });
+  clipEls.forEach((el, id) => { if (used.has(id)) return; el.v.pause(); el.v.removeAttribute('src'); if (el.url) URL.revokeObjectURL(el.url); el.remove(); clipEls.delete(id); });
+}
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.info')) mountClips(); }, true);
+
+/* ---------- YouTube in der App abspielen ---------- */
+function ytId(u){ const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; }
+function closeYt(){ const o = document.getElementById('ytbox'); if (o) o.remove(); document.body.classList.remove('noscroll'); }
+function openYt(a){
+  const id = ytId(a.href), t = +(/[?&]t=(\d+)/.exec(a.href) || [])[1] || 0; closeYt();
+  const o = document.createElement('div'); o.id = 'ytbox'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Video');
+  o.innerHTML = `<div class="ytbar"><b></b><button class="btn" id="ytclose">Schließen</button></div>
+    <div class="ytframe"><iframe title="YouTube-Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&hl=de${t ? '&start=' + t : ''}"></iframe></div>
+    <a class="ytout" target="_blank" rel="noopener noreferrer">Läuft nicht? Auf YouTube öffnen</a>`;
+  o.querySelector('b').textContent = a.dataset.title || 'Video'; o.querySelector('.ytout').href = a.href;
+  document.body.appendChild(o); document.body.classList.add('noscroll');
+  o.querySelector('#ytclose').onclick = closeYt; o.querySelector('#ytclose').focus({ preventScroll:true });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeYt(); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-yt]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  if (!navigator.onLine){ setStatus('Für dieses Video brauchst du Internet.'); return; }
+  openYt(a);
+});
+
 function vidLink(v){
   if (v.src === 'MuscleWiki') return `<a class="vid" href="${v.u}" target="_blank" rel="noopener noreferrer"><span class="play">i</span><span>${esc(v.t)}<span class="meta">Anleitung bei MuscleWiki. Die Videos dort laufen am iPhone leider nicht.</span></span></a>`;
   const meta = v.src === 'YouTube' ? `YouTube, ${esc(v.ch || '')}` : `Video bei ${v.src || PT}, auf Englisch${v.limited ? ', max. 5 Videos pro Monat' : ''}`;
-  return `<a class="vid" href="${v.u}" target="_blank" rel="noopener noreferrer"><span class="play">${PLAY}</span><span>${esc(v.t)}<span class="meta">${meta}</span></span></a>`;
+  return `<a class="vid" href="${v.u}" ${ytId(v.u) ? `data-yt data-title="${esc(v.t)}"` : ''} target="_blank" rel="noopener noreferrer"><span class="play">${PLAY}</span><span>${esc(v.t)}<span class="meta">${meta}</span></span></a>`;
 }
 function infoOpen(key, def){ return key in infoState ? infoState[key] : def; }
 function ownLink(id){
   const u = safeUrl((data.prefs.links || {})[id]); if (!u) return '';
-  return `<a class="vid" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="play">${PLAY}</span><span>Dein eigenes Video<span class="meta">${esc(u.replace(/^https?:\/\//i, '').split('/')[0])}</span></span></a>`;
+  return `<a class="vid" href="${esc(u)}" ${ytId(u) ? 'data-yt data-title="Dein eigenes Video"' : ''} target="_blank" rel="noopener noreferrer"><span class="play">${PLAY}</span><span>Dein eigenes Video<span class="meta">${esc(u.replace(/^https?:\/\//i, '').split('/')[0])}</span></span></a>`;
 }
+const withoutWiki = (id, l) => clipKey(id) ? l.filter(v => v.src !== 'MuscleWiki') : l;
+const clipExtra = (id, e) => id === 'calf' && e && e.variant && e.variant !== 'beidbeinig' ? 'Der Clip zeigt die beidbeinige Variante.' : '';
 function infoBlock(id, e, open){
   const ex = EX[id];
   const yt = ex.yt || YT[id] || ex.name, own = ownLink(id);
-  const vids = own + videosFor(id, e).map(vidLink).join('');
+  const vids = own + withoutWiki(id, videosFor(id, e)).map(vidLink).join('');
   const key = 'p:' + id;
   return `<details class="info ${open ? 'card' : ''}" data-info="${key}" ${infoOpen(key, false) ? 'open' : ''}><summary>Ausführung und Video</summary>
+    ${open ? '' : clipBox(id, clipExtra(id, e))}
     ${ex.how ? `<p style="white-space:pre-line">${esc(ex.how)}</p>` : ''}
     ${ex.cues.length ? `<h3>Worauf achten</h3><ul>${ex.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
     ${ex.feel ? `<h3>Spüren solltest du es</h3><p>${esc(ex.feel)}</p>` : ''}
@@ -965,6 +1103,7 @@ function render(){
   const y = window.scrollY;
   document.getElementById('main').innerHTML = view === 'history' ? renderHistory() : view === 'plan' ? renderPlan() : (a ? (a.unit === 'F' ? renderFree(a) : renderSession(a)) : reviewId && reviewed() ? renderReview(reviewed()) : renderStart());
   document.querySelectorAll('textarea.auto').forEach(fitText);
+  mountClips();
   window.scrollTo(0, y);
   if (scrollToEl){ const el = document.querySelector(scrollToEl); scrollToEl = null; if (el) el.scrollIntoView({ block:'start' }); }
   renderTimer();
@@ -1009,6 +1148,12 @@ function painRow(s){
 }
 const wakeNote = () => (!navigator.wakeLock || wakeFailed) ? `<p class="meta">Dein Gerät lässt die App die Bildschirmsperre nicht verhindern. Stell ggf. unter Einstellungen → Anzeige & Helligkeit → Automatische Sperre eine längere Zeit ein.</p>` : '';
 
+// Oben auf der Übungsseite: Figur oder, wenn vorhanden und gewählt, der Clip. Die Wahl gilt für alle Übungen.
+function stageView(id, name, s){
+  if (!clipKey(id)) return figBig(id, name);
+  const on = !!data.prefs.clip, sw = `<div class="seg stagesw">${[['','Figur'],['1','Video']].map(([v, t]) => `<button data-act="clipview" data-v="${v}" aria-pressed="${on === !!v}">${t}</button>`).join('')}</div>`;
+  return (on ? clipBox(id, clipExtra(id, s.entries[id])) : figBig(id, name)) + sw;
+}
 function renderSession(s){
   const st = steps(s);
   if ((data.prefs.view || 'pages') === 'list'){
@@ -1038,7 +1183,7 @@ function renderSession(s){
   const figKey = step.type === 'warmup' ? 'warmup' : step.id;
   let h = `<header class="stage"><div class="stagebar"><span class="grow">${where}</span><span>Schritt ${p+1} von ${st.length}</span>${MORE_BTN()}</div>
     <div class="progress"><i style="width:${Math.round(100 * p / (st.length - 1))}%"></i></div>
-    ${step.type === 'finish' ? '' : figBig(figKey, step.type === 'warmup' ? 'Aufwärmen' : esc(EX[step.id].name))}</header>
+    ${step.type === 'finish' ? '' : stageView(figKey, step.type === 'warmup' ? 'Aufwärmen' : esc(EX[step.id].name), s)}</header>
     ${moreOpen ? morePanel(s) : ''}<div class="stack page">`;
   if (step.type === 'warmup') h += warmupCard(s, true) + wakeNote();
   else if (step.type === 'ex') h += exCard(s, step, true);
@@ -1485,6 +1630,7 @@ document.addEventListener('click', e => {
     case 'trendpt': trendSel = trendSel === b.dataset.id ? null : b.dataset.id; break;
     case 'report': shareReport(); return;
     case 'view': if (view === 'history' || b.dataset.v === 'history') reviewId = null; view = b.dataset.v; moreOpen = false; window.scrollTo(0, 0); break;
+    case 'clipview': data.prefs.clip = !!b.dataset.v; save(); break;
     case 'more': moreOpen = !moreOpen; break;
     case 'info': { const k = b.dataset.key; infoState[k] = !infoOpen(k, false); saveUi(); break; }
     case 'histall': histAll = !histAll; break;
@@ -1798,10 +1944,11 @@ function freeInfo(d){
 function freeInfoBlock(d, x){
   const i = freeInfo(d);
   const q = d.named && x.label ? x.label + ' Kabelzug richtig' : i.yt;
-  const vids = ownLink(d.k) + i.videos.map(vidLink).join('')
+  const vids = ownLink(d.k) + withoutWiki(d.k, i.videos).map(vidLink).join('')
     + `<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer"><span class="play">${PLAY}</span><span>Videos auf YouTube<span class="meta">Suche: ${esc(q)}</span></span></a>`;
   const key = 'f:' + d.k;
   return `<details class="info" data-info="${key}" ${infoOpen(key, false) ? 'open' : ''}><summary>${i.how ? 'Ausführung und Video' : 'Video'}</summary>
+    ${clipBox(d.k)}
     ${i.how ? `<p>${esc(i.how)}</p><h3>Worauf achten</h3><ul>${i.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul><h3>Spüren solltest du es</h3><p>${esc(i.feel)}</p>` : ''}
     <div class="vids">${vids}</div>
     ${i.how ? '<p class="meta">Allgemeine Hinweise. Im Zweifel die Anleitung am Gerät oder vom Trainer vor Ort beachten.</p>' : ''}
