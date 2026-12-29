@@ -20,6 +20,7 @@
   --a:#1D6B54; --a-tint:#D5E7DE; --a-ghost:#A3C5B5;
   --b:#3B4CA8; --b-tint:#DCE1F5; --b-ghost:#AEB8E2;
   --f:#7B4397; --f-tint:#EBDDF1; --f-ghost:#CBB0D8;
+  --d:#A8326B; --d-tint:#F7DCE8; --d-ghost:#DFA5C0;
   --pain:#C4532F; --warn:#8C2412; --warn-bg:#F9DDD6; --note:#6B4300; --note-bg:#FBE8C6;
   --head:"Bricolage Grotesque",Figtree,system-ui,sans-serif;
   color-scheme:light;
@@ -28,17 +29,20 @@
   --a:#58C49E; --a-tint:#1B3A30; --a-ghost:#47796A;
   --b:#98A8F6; --b-tint:#242D55; --b-ghost:#4B588F;
   --f:#D0A0E8; --f-tint:#3B2748; --f-ghost:#704F83;
+  --d:#F29ABD; --d-tint:#472233; --d-ghost:#825068;
   --pain:#E9764F; --warn:#FFB3A3; --warn-bg:#4A211A; --note:#F2CF87; --note-bg:#42320F;
   color-scheme:dark; } }
 :root[data-theme=dark]{ --bg:#0E1613; --surface:#18231F; --ink:#E6F0EB; --muted:#9DB3A9; --line:#273630; --soft:#263630; --sel:#465F55; --eq:#F2A33C; --on:#0B1A14;
   --a:#58C49E; --a-tint:#1B3A30; --a-ghost:#47796A;
   --b:#98A8F6; --b-tint:#242D55; --b-ghost:#4B588F;
   --f:#D0A0E8; --f-tint:#3B2748; --f-ghost:#704F83;
+  --d:#F29ABD; --d-tint:#472233; --d-ghost:#825068;
   --pain:#E9764F; --warn:#FFB3A3; --warn-bg:#4A211A; --note:#F2CF87; --note-bg:#42320F;
   color-scheme:dark; }
 body{--unit:var(--a);--tint:var(--a-tint);--ghost:var(--a-ghost);--safeb:env(safe-area-inset-bottom);--safet:env(safe-area-inset-top);--barh:calc(66px + var(--safeb))}
 body.unit-B{--unit:var(--b);--tint:var(--b-tint);--ghost:var(--b-ghost)}
 body.unit-F{--unit:var(--f);--tint:var(--f-tint);--ghost:var(--f-ghost)}
+body.unit-D{--unit:var(--d);--tint:var(--d-tint);--ghost:var(--d-ghost)}
 body.has-act{--barh:calc(80px + var(--safeb))}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,sans-serif;font-weight:500;
@@ -306,6 +310,22 @@ svg.tr .zero{fill:var(--muted)}
 .plbl{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px;color:var(--muted)}
 textarea.auto{resize:none;overflow:hidden;display:block;min-height:46px}
 
+/* Dehnen */
+.stcard{--unit:var(--d);display:grid;gap:12px}
+.stcard h2{margin:0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:.8rem;font-weight:700;color:var(--muted)}
+.week i{display:flex;align-items:center;justify-content:center;height:34px;border-radius:17px;background:var(--soft);font-style:normal;margin-top:4px}
+.week i.on{background:var(--d);color:var(--on)}
+.week i.now{box-shadow:0 0 0 2px var(--d)}
+.lvl{display:grid;gap:10px}
+.lvl .seg button{padding:8px 4px;font-size:.95rem}
+.hold{display:grid;justify-items:center;gap:6px;text-align:center}
+.holdring{position:relative;width:210px;height:210px}
+.holdring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.holdring div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:800;font-size:4.6rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hold b{font-size:1.35rem}
+a.playbtn{color:inherit;text-decoration:none}
+
 /* Timer */
 .timer{position:fixed;left:12px;right:12px;bottom:calc(var(--barh) + 8px);max-width:536px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:30px;padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:10}
 .timer[hidden]{display:none}
@@ -345,7 +365,7 @@ textarea.auto{resize:none;overflow:hidden;display:block;min-height:46px}
 </script>
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-29b';
+const APP_VERSION = '2026-12-29c';
 let updateAvail = false, offlineReady = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -528,6 +548,7 @@ function upgradeSession(s){
   if (s.warmupMin == null) s.warmupMin = 10;
   if (!s.entries) s.entries = {};
   if (s.unit === 'F'){ if (!s.free) s.free = []; return; }
+  if (s.unit === 'D'){ const f = newStretch(locOf(s)); s.st = { ...f.st, ...(s.st || {}) }; return; }
   if (!s.plan) s.plan = clone(unitDef(s.unit));
   const st = s.entries.stand;
   if (st && !st.mods) st.mods = modsFromVariant(st.variant);
@@ -630,13 +651,16 @@ function reachedTop(id, e){
   if (!done.length || !done.every(x => x.reps >= 12)) return false;
   return isMach(id, e) ? done.length >= 2 : done.length === e.sets.length;
 }
+// Dehnen (D) zählt getrennt: kein Einfluss auf A/B-Wechsel, Wochenziel und Serie
+const strength = () => data.sessions.filter(s => s.unit !== 'D');
+const unitName = s => s.unit === 'F' ? 'Freies Training' : s.unit === 'D' ? 'Dehnen' : 'Einheit ' + s.unit;
 function nextUnit(){
-  const last = data.sessions.filter(s => s.unit !== 'F').pop();
+  const last = data.sessions.filter(s => s.unit !== 'F' && s.unit !== 'D').pop();
   return last && last.unit === 'A' ? 'B' : 'A';
 }
 function weekCount(){
   const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
-  return data.sessions.filter(s => new Date(s.date) >= d).length;
+  return strength().filter(s => new Date(s.date) >= d).length;
 }
 
 function newSession(unit, rounds, loc, given){
@@ -686,6 +710,7 @@ function setRounds(s, n){
 // Ablauf als Liste von Schritten (eine Seite je Schritt)
 function steps(s){
   if (s.unit === 'F') return [...s.free.map(() => ({ type:'free' })), { type:'finish' }];
+  if (s.unit === 'D') return [...STRETCH.map(x => ({ type:'stretch', k:x.k })), { type:'finish' }];
   const u = planOf(s), gym = locOf(s) === 'gym', out = [{ type:'warmup' }];
   if (gym) u.pre.forEach(id => out.push({ type:'ex', id, machine:true }));
   for (let r = 0; r < s.rounds; r++) u.circuit.forEach((id, k) => out.push({ type:'ex', id, round:r, first:k === 0 }));
@@ -724,31 +749,35 @@ function runTimer(phases, kind, onDone){
   renderTimer();
 }
 function startRest(r){ if (r) runTimer([{ sec:r.sec, label:r.label }], 'rest', null); else stopTimer(); }
+const holdBox = () => timer && timer.kind === 'hold' ? document.getElementById('hold') : null;
 function stopTimer(){ timer = null; clearInterval(tick); audioOff(); keepAwake(); renderTimer(); }
 function renderTimer(){
   const el = document.getElementById('timer');
-  document.body.classList.toggle('has-timer', !!timer);
-  if (!timer){ el.hidden = true; el.innerHTML = ''; return; }
+  const box = holdBox();
+  document.body.classList.toggle('has-timer', !!timer && !box);
+  if (!timer || box){ el.hidden = true; el.innerHTML = ''; }
+  if (!timer) return;
+  if (box){ box.innerHTML = holdView(); updTimer(); return; }
   el.hidden = false;
   const ph = timer.phases[timer.idx];
   el.innerHTML = `<svg class="ring" viewBox="0 0 56 56" fill="none" stroke-width="7" aria-hidden="true"><circle cx="28" cy="28" r="23" stroke="currentColor" opacity=".25"/><circle id="tfill" cx="28" cy="28" r="23" stroke="var(--eq)" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
-    <div class="tinfo"><div class="t" id="tval"></div><div class="tl">${esc(ph.label)}${timer.phases.length > 1 ? ` (${timer.idx+1}/${timer.phases.length})` : ''}</div></div>
+    <div class="tinfo"><div class="t" id="tval"></div><div class="tl">${esc(ph.label)}${timer.kind !== 'hold' && timer.phases.length > 1 ? ` (${timer.idx+1}/${timer.phases.length})` : ''}</div></div>
     ${timer.kind === 'rest' ? '<button data-act="tplus">+30 s</button><button data-act="tstop">Weiter</button>' : '<button data-act="tstop">Abbrechen</button>'}`;
   updTimer();
 }
 function updTimer(){
-  if (!timer) return;
+  if (!timer || timer.paused) return;
   const left = Math.max(0, Math.round((timer.end - Date.now()) / 1000));
   const tv = document.getElementById('tval'), f = document.getElementById('tfill');
-  if (tv) tv.textContent = left > 0 ? `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}` : (timer.kind === 'rest' ? 'Los!' : 'Fertig');
+  if (tv) tv.textContent = timer.kind === 'hold' ? left : left > 0 ? `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}` : (timer.kind === 'rest' ? 'Los!' : 'Fertig');
   if (f) f.style.strokeDashoffset = 100 * (1 - left / timer.total);
   if (left === 0 && !timer.rang){
-    timer.rang = true; ding();
+    timer.rang = true; const nx = timer.phases[timer.idx + 1]; ding(timer.kind === 'hold' && nx && nx.hold ? 1175 : 880);
     if (timer.idx < timer.phases.length - 1){
       timer.idx++; const ph = timer.phases[timer.idx];
       timer.end = Date.now() + ph.sec * 1000; timer.total = ph.sec; timer.rang = false;
       renderTimer();
-    } else if (timer.kind === 'work'){
+    } else if (timer.kind !== 'rest'){
       const cb = timer.onDone; timer = null; clearInterval(tick); renderTimer();
       if (cb) cb();
     } else keepAwake();
@@ -767,13 +796,13 @@ function audioOff(){
   // Ältere iOS-Versionen ohne audioSession: Kanal nach dem Timer freigeben, damit die Musik wieder laufen darf
   if (actx && !navigator.audioSession && actx.state === 'running'){ try{ actx.suspend(); }catch(_){} }
 }
-function ding(){
+function ding(f = 880){
   try{
     if (navigator.vibrate) navigator.vibrate([200,100,200]);
     if (!actx) return;
     [0, .25].forEach(off => {
       const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + off;
-      o.frequency.value = 880;
+      o.frequency.value = f;
       g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .22);
       o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .25);
     });
@@ -822,6 +851,23 @@ const FIG = {
   superman:{ b:{ h:[92,72], p:'M12 84L44 98L78 88L108 84', q:'M6 114H112' } },
   lowerback:{ a:{ h:[84,36], p:'M74 54L54 84H84V106M71 58L84 70', q:'M36 96H64V110' + DISC(59,47,5) }, b:{ h:[36,28], p:'M40 48L54 84H84V106M42 54L62 60', q:'M36 96H64V110' + DISC(23,50,5) } },
   backbench:{ a:{ h:[94,100], p:'M32 110L24 104L62 66L84 88M81 86L68 98', q:'M46 98L60 84M53 92V114M36 114H72' + DISC(20,86,4) }, b:{ h:[102,27], p:'M32 110L24 104L62 66L88 41M85 44L94 62L80 60', q:'M46 98L60 84M53 92V114M36 114H72' + DISC(20,86,4) } },
+  // Dehnen, je Stufe eine Haltung
+  s_pancake1:{ b:{ h:[74,24], p:'M44 76L64 42M64 44L98 54M44 76L74 90L100 106H108', q:'M26 86H56M32 86V110M50 86V110M92 62H114M104 62V110' } },
+  s_pancake2:{ b:{ h:[60,40], p:'M46 60H74M60 60V88M60 88L10 104M60 88L110 104M46 60L38 82L48 102M74 60L82 82L72 102', q:'M6 114H114' } },
+  s_pancake3:{ b:{ h:[88,82], p:'M20 90L30 78L70 84L108 98M20 92L24 104H112V94', q:'M4 114H116' } },
+  s_figure1:{ b:{ h:[14,96], p:'M30 101L64 104L86 72L96 108H106M64 104L50 66L80 58M32 96L52 74', q:'M4 117H114' } },
+  s_figure2:{ b:{ h:[80,30], p:'M42 78L66 48M42 78H78V108H88M42 78L64 60L88 72M66 50L76 66', q:'M24 88H60M30 88V110M54 88V110' } },
+  s_figure3:{ b:{ h:[104,76], p:'M8 106L54 92L88 80M54 92L86 104L62 108M86 82L100 102', q:'M4 117H114' } },
+  s_hip1:{ b:{ h:[42,20], p:'M52 72L50 38M52 72L80 76V106H90M52 72L38 104L12 106M50 42L92 52', q:'M88 60H112M100 60V110M4 114H84' } },
+  s_hip2:{ b:{ h:[56,26], p:'M54 84V46M54 84L88 80L84 106H94M54 84L30 104L6 106M54 50L42 64L54 74', q:'M2 114H104' } },
+  s_hip3:{ b:{ h:[40,34], p:'M54 84L48 52M54 84L88 80L84 106H94M54 84L30 104L6 106M48 54L56 30L42 8', q:'M2 114H104' } },
+  s_chest1:{ a:{ h:[60,18], p:'M60 40V72M60 72L50 108M60 72L70 108M44 42H76M44 42L26 62L14 42M76 42L94 62L106 42', q:'M4 36H116' }, b:{ h:[74,18], p:'M62 108L60 72L66 40M66 42L28 50', q:'M4 50H16' + DISC(20,50,6) } },
+  s_chest2:{ a:{ h:[60,18], p:'M60 40V72M60 72L50 108M60 72L70 108M44 42H76M44 42L34 64L32 42M76 42L86 64L88 42', q:'M4 36H116' }, b:{ h:[74,18], p:'M62 108L60 72L66 40M66 42L28 50', q:'M4 50H16' + DISC(20,50,6) } },
+  s_lat1:{ b:{ h:[52,64], p:'M58 54L92 50L94 108H84M58 54L24 44', q:'M4 54H34M12 54V110' } },
+  s_lat2:{ b:{ h:[52,74], p:'M62 62L94 50L96 108H86M62 62L30 46L44 22', q:'M4 56H34M12 56V110' } },
+  s_lat3:{ b:{ h:[50,88], p:'M62 76L96 60L82 84L96 108H86M62 76L32 46L48 24', q:'M4 56H34M12 56V110' } },
+  s_lat4:{ b:{ h:[92,94], p:'M80 78L66 44L42 24L30 50M80 78L74 108H54', q:'M4 58H36M12 58V110M44 117H108' } },
+  s_wall:{ a:{ h:[60,26], p:'M60 46V78M60 78L52 110M60 78L68 110M44 48H76M44 48L28 60L26 38M76 48L92 60L94 38', q:'M10 8V112M110 8V112' }, b:{ h:[60,26], p:'M60 46V78M60 78L52 110M60 78L68 110M44 48H76M44 48L30 32L36 8M76 48L90 32L84 8', q:'M10 8V112M110 8V112' } },
   hipout:{ a:{ h:[60,17], p:'M60 38V74M60 74L50 82V108M60 74L70 82V108M60 42L46 62M60 42L74 62', q:'M36 78V98M84 78V98' }, b:{ h:[60,17], p:'M60 38V74M60 74L30 82L26 108M60 74L90 82L94 108M60 42L46 62M60 42L74 62', q:'M14 76L12 96M106 76L108 96' } },
   kickback:{ a:{ h:[64,20], p:'M72 106H60V66L62 40M62 46L86 56', q:'M92 30V108' }, b:{ h:[74,24], p:'M72 106H60V68L70 44M60 68L30 80L16 98M70 48L86 58', q:'M92 30V108' } },
   bulgarian:{ b:{ h:[62,21], p:'M96 106H84V76L58 70V42M58 70L46 96L22 82M58 46L62 70', q:'M8 90H30V108' } },
@@ -983,10 +1029,10 @@ document.addEventListener('click', e => { if (e.target.closest('button') && isTe
 function ytId(u){ const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; }
 function closeYt(){ const o = document.getElementById('ytbox'); if (o) o.remove(); document.body.classList.remove('noscroll'); }
 function openYt(a){
-  const id = ytId(a.href), t = +(/[?&]t=(\d+)/.exec(a.href) || [])[1] || 0; closeYt();
+  const id = ytId(a.href), t = +(/[?&]t=(\d+)/.exec(a.href) || [])[1] || 0, end = +a.dataset.end || 0; closeYt();
   const o = document.createElement('div'); o.id = 'ytbox'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Video');
   o.innerHTML = `<div class="ytbar"><b></b><button class="btn" id="ytclose">Schließen</button></div>
-    <div class="ytframe"><iframe title="YouTube-Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&hl=de${t ? '&start=' + t : ''}"></iframe></div>
+    <div class="ytframe"><iframe title="YouTube-Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&hl=de${t ? '&start=' + t : ''}${end ? '&end=' + end : ''}"></iframe></div>
     <a class="ytout" target="_blank" rel="noopener noreferrer">Läuft nicht? Auf YouTube öffnen</a>`;
   o.querySelector('b').textContent = a.dataset.title || 'Video'; o.querySelector('.ytout').href = a.href;
   document.body.appendChild(o); document.body.classList.add('noscroll');
@@ -1002,7 +1048,7 @@ document.addEventListener('click', e => {
 
 function vidLink(v){
   const meta = v.src === 'YouTube' ? `YouTube, ${esc(v.ch || '')}` : `Video bei ${v.src || PT}, auf Englisch${v.limited ? ', max. 5 Videos pro Monat' : ''}`;
-  return `<a class="vid" href="${v.u}" ${ytId(v.u) ? `data-yt data-title="${esc(v.t)}"` : ''} target="_blank" rel="noopener noreferrer"><span class="play">${PLAY}</span><span>${esc(v.t)}<span class="meta">${meta}</span></span></a>`;
+  return `<a class="vid" href="${v.u}" ${ytId(v.u) ? `data-yt data-title="${esc(v.t)}"${v.end ? ` data-end="${v.end}"` : ''}` : ''} target="_blank" rel="noopener noreferrer"><span class="play">${PLAY}</span><span>${esc(v.t)}<span class="meta">${meta}</span></span></a>`;
 }
 function infoOpen(key, def){ return key in infoState ? infoState[key] : def; }
 function ownLink(id){
@@ -1129,12 +1175,12 @@ function applyTheme(){
 }
 function render(){
   const a = data.active;
-  const inPages = view === 'today' && a && (data.prefs.view || 'pages') === 'pages';
+  const inPages = view === 'today' && a && ((data.prefs.view || 'pages') === 'pages' || a.unit === 'D');
   document.body.className = 'unit-' + (view === 'history' ? 'A' : view === 'plan' ? planU : a ? a.unit : reviewId && reviewed() ? reviewed().unit : nextUnit()) + (inPages ? ' has-act' : '');
   applyTheme();
   document.querySelectorAll('nav.main button').forEach(b => b.setAttribute('aria-current', String(b.dataset.v === (view === 'plan' ? 'today' : view))));
   const y = window.scrollY;
-  document.getElementById('main').innerHTML = view === 'history' ? renderHistory() : view === 'plan' ? renderPlan() : (a ? (a.unit === 'F' ? renderFree(a) : renderSession(a)) : reviewId && reviewed() ? renderReview(reviewed()) : renderStart());
+  document.getElementById('main').innerHTML = view === 'history' ? renderHistory() : view === 'plan' ? renderPlan() : (a ? (a.unit === 'F' ? renderFree(a) : a.unit === 'D' ? renderStretch(a) : renderSession(a)) : reviewId && reviewed() ? renderReview(reviewed()) : renderStart());
   document.querySelectorAll('textarea.auto').forEach(fitText);
   mountClips();
   window.scrollTo(0, y);
@@ -1149,16 +1195,17 @@ function roundsSeg(cur){
 }
 function renderStart(){
   const u = nextUnit(), o = u === 'A' ? 'B' : 'A', w = weekCount();
-  const last = data.sessions[data.sessions.length - 1], c = unitDef(u), gym = startLoc === 'gym';
+  const last = strength().pop(), c = unitDef(u), gym = startLoc === 'gym';
   const ids = gym ? [...c.pre, ...c.circuit, ...c.post] : c.circuit;
   const tile = (k, n) => `<div class="tile">${figIcon(k, 72)}${n}</div>`;
   return `<div class="stack">${updateHint()}${storageHint()}
     <header><div class="exhead"><h1>Einheit ${u}</h1><button class="link" data-act="planview">Plan bearbeiten</button></div>
-      <p class="meta" style="margin-top:4px">${w === 0 ? 'Diese Woche noch keine Einheit' : `Diese Woche ${w} ${w===1?'Einheit':'Einheiten'}, Ziel sind 2–3`}${last ? `<br>Zuletzt: ${last.unit === 'F' ? 'Freies Training' : 'Einheit ' + last.unit} am ${fmtDate(last.date)}, ${LOC_AT[locOf(last)]}` : ''}</p></header>
+      <p class="meta" style="margin-top:4px">${w === 0 ? 'Diese Woche noch keine Einheit' : `Diese Woche ${w} ${w===1?'Einheit':'Einheiten'}, Ziel sind 2–3`}${last ? `<br>Zuletzt: ${unitName(last)} am ${fmtDate(last.date)}, ${LOC_AT[locOf(last)]}` : ''}</p></header>
     <div class="tiles">${tile('warmup', 'Aufwärmen')}${ids.map(id => tile(id, esc(shortName(id)))).join('')}</div>
     <div class="pickrow"><div class="seg" aria-label="Ort">${Object.entries(LOC).map(([k,v]) => `<button data-act="loc" data-v="${k}" aria-pressed="${startLoc===k}">${v}</button>`).join('')}</div>${roundsSeg(startRounds)}</div>
     <button class="btn wide big" data-act="start" data-unit="${u}">Einheit ${u} starten</button>
     <div class="links"><button class="link" data-act="start" data-unit="${o}">Einheit ${o}</button><button class="link" data-act="fstart">Freies Training</button><button class="link" data-act="fstartqr">QR scannen</button></div>
+    ${stretchCard()}
     <p class="small">Saubere Ausführung geht vor Gewicht. Bei Schmerzen im Sprunggelenk aufhören und deiner Physio Bescheid geben.</p></div>`;
 }
 
@@ -1166,8 +1213,8 @@ function renderStart(){
 function morePanel(s){
   const mode = data.prefs.view || 'pages';
   return `<div class="card more">
-    <div class="r"><span>Ansicht</span><div class="seg"><button data-act="mode" data-v="pages" aria-pressed="${mode==='pages'}">Seiten</button><button data-act="mode" data-v="list" aria-pressed="${mode==='list'}">Liste</button></div></div>
-    ${s.unit === 'F' ? (mode === 'pages' && s.free.length ? '<div class="r"><button class="link" data-act="fend">Zum Abschluss der Einheit</button></div>' : '') : `<div class="r"><span>Runden</span>${roundsSeg(s.rounds)}</div>`}
+    ${s.unit === 'D' ? '' : `<div class="r"><span>Ansicht</span><div class="seg"><button data-act="mode" data-v="pages" aria-pressed="${mode==='pages'}">Seiten</button><button data-act="mode" data-v="list" aria-pressed="${mode==='list'}">Liste</button></div></div>`}
+    ${s.unit === 'D' ? '<div class="r"><button class="link" data-act="sgo" data-x="99">Zum Abschluss</button></div>' : s.unit === 'F' ? (mode === 'pages' && s.free.length ? '<div class="r"><button class="link" data-act="fend">Zum Abschluss der Einheit</button></div>' : '') : `<div class="r"><span>Runden</span>${roundsSeg(s.rounds)}</div>`}
     <div class="r"><button class="link" data-act="view" data-v="history">Verlauf ansehen</button><button class="link danger" data-act="discard">${armed === 'discard' ? 'Wirklich? Nochmal tippen.' : 'Einheit verwerfen'}</button></div></div>`;
 }
 const MORE_BTN = () => `<button class="morebtn" data-act="more" aria-label="Optionen" aria-expanded="${moreOpen}"><svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><circle cx="4" cy="11" r="2.2"/><circle cx="11" cy="11" r="2.2"/><circle cx="18" cy="11" r="2.2"/></svg></button>`;
@@ -1238,6 +1285,7 @@ function renderSession(s){
 
 function sessionLines(s){
   if (s.unit === 'F') return freeLines(s);
+  if (s.unit === 'D') return stretchLines(s);
   const ids = planIds(planOf(s));
   return [...ids, ...Object.keys(s.entries).filter(id => EX[id] && !ids.includes(id))].map(id => {
     const e = s.entries[id]; if (!e) return null;
@@ -1247,7 +1295,7 @@ function sessionLines(s){
   }).filter(Boolean);
 }
 const summaryLine = s => [
-  LOC[locOf(s)], s.unit === 'F' ? `${(s.free||[]).length} Übungen` : `${s.rounds} Runden`, `Verfassung ${s.feel || '–'}`, `Sprunggelenk ${s.pain || '–'}`,
+  LOC[locOf(s)], s.unit === 'F' ? `${(s.free||[]).length} Übungen` : s.unit === 'D' ? `${stretchDone(s)} Dehnübungen` : `${s.rounds} Runden`, `Verfassung ${s.feel || '–'}`, `Sprunggelenk ${s.pain || '–'}`,
   `Knie ${s.painKnee || '–'}`, s.stopped ? 'abgebrochen' : '', s.kneeFlag ? 'Knieschmerz vermerkt' : ''
 ].filter(Boolean).join(', ');
 
@@ -1296,10 +1344,10 @@ function renderHistory(){
   h += `<h2>Einheiten</h2><section class="card rows">` + (histAll ? list : list.slice(0, S)).map(s => `
     <details class="histitem" id="h${s.id}" data-id="${s.id}" ${openIds.has(s.id) ? 'open' : ''}>
       <summary><span class="hl" style="background:var(--${s.unit.toLowerCase()})">${s.unit}</span>
-        <span><strong>${fmtDate(s.date)}</strong><br><span class="meta">${LOC[locOf(s)]}, ${s.unit === 'F' ? `${(s.free||[]).length} ${(s.free||[]).length === 1 ? 'Übung' : 'Übungen'}` : `${s.rounds} Runden`}${s.min ? `, ${s.min} Min.` : ''}${s.stopped ? ', abgebrochen' : ''}</span></span></summary>
+        <span><strong>${fmtDate(s.date)}</strong><br><span class="meta">${LOC[locOf(s)]}, ${s.unit === 'F' ? `${(s.free||[]).length} ${(s.free||[]).length === 1 ? 'Übung' : 'Übungen'}` : s.unit === 'D' ? 'Dehnen' : `${s.rounds} Runden`}${s.min ? `, ${s.min} Min.` : ''}${s.stopped ? ', abgebrochen' : ''}</span></span></summary>
       <div class="detail">
         ${sessionLines(s).map(l => `<div>${esc(l)}</div>`).join('') || '<div class="meta">Keine Sätze abgehakt.</div>'}
-        <div class="meta" style="margin-top:8px">${esc(summaryLine(s).split(', ').slice(2).join(', '))}</div>
+        ${s.unit === 'D' && !s.pain && !s.painKnee && !s.feel && !s.stopped && !s.kneeFlag ? '' : `<div class="meta" style="margin-top:8px">${esc(summaryLine(s).split(', ').slice(2).join(', '))}</div>`}
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
         <button class="link danger" data-act="del" data-id="${s.id}">${armed === 'del' + s.id ? 'Wirklich löschen? Nochmal tippen.' : 'Einheit löschen'}</button>
       </div>
@@ -1380,10 +1428,10 @@ const weekStart = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 // Wochen in Folge mit mindestens 2 Einheiten. Laufende Woche und wegen Schmerzen abgebrochene Wochen unterbrechen nicht.
 function weekStreak(){
-  if (!data.sessions.length) return 0;
-  const first = weekStart(data.sessions[0].date); let n = 0, w = weekStart(new Date()), cur = true;
+  const all = strength(); if (!all.length) return 0;
+  const first = weekStart(all[0].date); let n = 0, w = weekStart(new Date()), cur = true;
   for (; w >= first; w = addDays(w, -7), cur = false){
-    const end = addDays(w, 7), l = data.sessions.filter(s => { const d = new Date(s.date); return d >= w && d < end; });
+    const end = addDays(w, 7), l = all.filter(s => { const d = new Date(s.date); return d >= w && d < end; });
     if (l.length >= 2) n++; else if (!cur && !l.some(s => s.stopped)) break;
   }
   return n;
@@ -1392,15 +1440,145 @@ function streakText(){ const n = weekStreak(); return n > 1 ? `${n} Wochen in Fo
 
 /* ---------- Rückblick nach der Einheit ---------- */
 function renderReview(s){
+  if (s.unit === 'D') return stretchReview(s);
   const p = perfOf(s), best = s.stopped ? [] : newBests(s), sets = s.unit === 'F' ? s.free.reduce((n, x) => n + x.sets.filter(z => z.done).length, 0) : Object.values(s.entries).reduce((n, e) => n + e.sets.filter(z => z.done).length, 0);
   const w = weekCount(), st = streakText(), num = (v, l) => `<div><b>${v}</b>${l}</div>`;
   const hurts = s.stopped || ['mittel','stark','sehr stark'].includes(s.pain);
-  return `<div class="stack"><header><h1>${s.stopped ? 'Gespeichert' : 'Geschafft!'}</h1><p class="meta" style="margin-top:4px">${s.unit === 'F' ? 'Freies Training' : 'Einheit ' + s.unit}, ${LOC[locOf(s)]}</p></header>
+  return `<div class="stack"><header><h1>${s.stopped ? 'Gespeichert' : 'Geschafft!'}</h1><p class="meta" style="margin-top:4px">${unitName(s)}, ${LOC[locOf(s)]}</p></header>
     <div class="nums">${s.min ? num(s.min, 'Minuten') : ''}${num(p.length, p.length === 1 ? 'Übung' : 'Übungen')}${num(sets, sets === 1 ? 'Satz' : 'Sätze')}</div>
     ${hurts ? '<div class="alert">Du hast Schmerzen im Sprunggelenk eingetragen. Gib bitte deiner Physio Bescheid, bevor du weitertrainierst.</div>' : ''}
     ${best.length ? `<h2>${best.length === 1 ? 'Neuer Bestwert' : 'Neue Bestwerte'}</h2><section class="card rows">${best.map(b => `<div class="prog">${figIcon(b.fig, 60)}<div class="n">${esc(b.name)}</div><div class="v">${b.text.replace(' pro Seite', '')}<small>${/pro Seite/.test(b.text) ? 'pro Seite, ' : ''}${b.was}</small></div></div>`).join('')}</section>` : ''}
     <p>Diese Woche ${w} ${w === 1 ? 'Einheit' : 'Einheiten'}, Ziel sind 2–3.${st ? ` ${st}.` : ''}</p>
     <button class="btn wide big" data-act="reviewdone">Fertig</button></div>`;
+}
+
+/* ---------- Dehnen ---------- */
+// Programm nach dem Video von MovementbyDavid: 5 Dehnungen, je 2 × 30 Sekunden, Montag bis Freitag. Dazu freiwillig Wall Angels.
+// v = Abschnitt im Video [Start, Ende] in Sekunden, side = Ansage je Seite, l = Stufen von leicht bis schwer
+const ST_VID = 'QaKuVOhikaY', ST_CH = 'MovementbyDavid', ST_HOLD = 30, ST_SETS = 2, ST_GOAL = 5;
+const STRETCH = [
+  { k:'pancake', n:'Pancake', sub:'Grätsche, Beinrückseite und Innenseite', v:[54,117], feel:'Rückseite und Innenseite der Oberschenkel', cues:['Aus der Hüfte beugen, Rücken lang lassen','Lieber weniger tief als mit rundem Rücken'], l:[
+    { n:'Leicht', t:'Erhöht sitzen', v:[79,94], how:'Setz dich auf einen Hocker oder ein festes Kissen, die Beine weit auseinander. Mach den Rücken lang, geh leicht ins Hohlkreuz und greif nach vorne zu etwas in gleicher Höhe, z. B. zu einem Sessel oder zur Arbeitsplatte.' },
+    { n:'Mittel', t:'Am Boden, bis zu den Ellbogen', v:[92,101], how:'Grätsche am Boden. Beug dich mit langem Rücken nach vorne, bis die Fingerspitzen den Boden berühren. Wenn das gut geht, stützt du die Ellbogen auf.' },
+    { n:'Schwer', t:'Am Boden, bis zum Bauch', v:[99,117], how:'Grätsche am Boden und Schritt für Schritt tiefer: erst die Stirn auf die Fäuste, dann Stirn, Kinn, Brust und zuletzt den Bauch auf den Boden.' }] },
+  { k:'figure', n:'Figure Four', sub:'Gesäß', v:[170,218], side:['Linkes Bein','Rechtes Bein'], feel:'Gesäß', cues:['Zieht es im Knie statt im Gesäß, geh zurück auf „Leicht“'], l:[
+    { n:'Leicht', t:'Im Liegen, Knie heranziehen', v:[186,205], how:'Leg dich auf den Rücken und zieh ein Knie mit den Händen zur Brust. Führ den Fuß ein Stück zur anderen Seite, bis du es im Gesäß spürst. Kommst du nicht hin, hilf mit einem Band oder Gürtel nach.' },
+    { n:'Mittel', t:'Im Sitzen vorbeugen', v:[176,188], how:'Setz dich auf einen Sessel und leg einen Knöchel auf das andere Knie. Lehn dich mit langem Rücken nach vorne, bis es im Gesäß zieht.' },
+    { n:'Schwer', t:'Halbe Taube am Boden', v:[204,218], how:'Leg ein Bein abgewinkelt vor dir auf den Boden und streck das andere nach hinten. Senk den Oberkörper langsam über das vordere Bein.' }] },
+  { k:'hip', n:'Hüftbeuger', sub:'Ausfallschritt, Vorderseite der Hüfte', v:[218,278], side:['Linkes Bein hinten','Rechtes Bein hinten'], feel:'Vorderseite der Hüfte am hinteren Bein, bei „Schwer“ bis in den Bauch', cues:['Becken zeigt gerade nach vorne, nicht zur Seite aufdrehen','Der Fuß kippt nicht um','Ein Polster unter dem hinteren Knie hilft'], l:[
+    { n:'Leicht', t:'Hüfte hoch, mit Festhalten', v:[256,273], how:'Mach einen Ausfallschritt und lass die Hüfte noch etwas höher. Halt dich zum Ausbalancieren an einem Sessel oder an der Arbeitsplatte fest und schau nach oben.' },
+    { n:'Mittel', t:'Hüfte tief sinken lassen', v:[238,251], how:'Gleicher Ausfallschritt ohne Festhalten. Lass die Hüfte tief nach unten sinken und halt das Becken gerade nach vorne.' },
+    { n:'Schwer', t:'Mit Arm über den Kopf', v:[238,258], how:'Wie „Mittel“. Streck zusätzlich den Arm auf der Seite des hinteren Beins nach oben und zieh ihn über den Kopf hinüber. Atme in kleinen Zügen weiter.' }] },
+  { k:'chest', n:'Brust öffnen', sub:'Mit Besenstiel oder Gürtel', v:[317,366], feel:'Vorderseite der Brust, vielleicht auch im Bizeps', cues:['Brust weit herausstrecken','Schultern unten lassen'], l:[
+    { n:'Leicht', t:'Weiter Griff', how:'Leg den Stab hinter dem Kopf auf die Schultern, Brust weit raus. Fass ihn weit außen und drück ihn nach hinten vom Körper weg, bis es vorne in der Brust kräftig zieht. Statt des Stabs geht auch ein Gürtel.' },
+    { n:'Schwer', t:'Enger Griff', how:'Gleiche Bewegung, aber die Hände liegen enger zusammen. Rück nur zentimeterweise nach innen, der Unterschied ist groß.' }] },
+  { k:'lat', n:'Lat-Dehnung', sub:'Seiten des Rückens und Schultern', v:[368,399], feel:'Seiten des Rückens bis unter die Achseln', cues:['Kopf bleibt locker zwischen den Armen','Die Kante muss stabil sein und darf nicht wegrutschen'], l:[
+    { n:'Leicht', t:'Hände auf der Arbeitsplatte', how:'Leg die Hände auf die Arbeitsplatte und geh zurück, bis der Oberkörper waagrecht ist. Lass mit gestreckten Armen die Brust nach unten sinken.' },
+    { n:'Mittel', t:'Ellbogen aufstützen', how:'Stütz die Ellbogen auf die Kante, die Hände zeigen nach oben. Schieb die Hüfte nach hinten und lass die Brust sinken.' },
+    { n:'Schwer', t:'Ellbogen aufstützen, tief sinken', how:'Wie „Mittel“, aber beug die Knie und lass Brust und Kopf deutlich tiefer als die Kante sinken.' },
+    { n:'Profi', t:'Unterarmstand, Füße an der Kante', how:'Unterarmstand am Boden, die Füße stehen hinter dir an der Arbeitsplatte oder einer Mauer. Schieb die Brust durch die Schultern nach vorne.', warn:'Nur, wenn du den Unterarmstand schon sicher kannst. Beim ersten Mal nicht allein probieren.' }] },
+  { k:'wall', n:'Wall Angels', sub:'Freiwillig, für die Haltung', opt:true, reps:10, v:[412,455], feel:'Vorderseite der Brust und oberer Rücken', cues:['Rippen bleiben an der Wand. Heben sie sich ab, neu ansetzen','Langsam bewegen'], l:[
+    { n:'', t:'10 langsame Wiederholungen', how:'Stell dich mit dem Rücken an die Wand und drück die Rippen fest an. Bring Ellbogen und Handgelenke nach hinten Richtung Wand und führ die Arme langsam hoch und wieder herunter.' }] }
+];
+const stDef = k => STRETCH.find(x => x.k === k);
+const stFig = (x, l) => 's_' + x.k + (x.l.length > 1 ? l + 1 : '');
+const stLvl = (s, x) => Math.min(Math.max(+(s.st[x.k] || {}).lvl || 0, 0), x.l.length - 1);
+const dayKey = d => new Date(d).toLocaleDateString('sv');
+function stretchDone(s){ return s.unit === 'D' ? STRETCH.filter(x => (s.st[x.k] || {}).done).length : 0; }
+function lastStretch(k, excludeId){
+  for (let i = data.sessions.length - 1; i >= 0; i--){ const s = data.sessions[i]; if (s.unit === 'D' && s.id !== excludeId && s.st && s.st[k] && s.st[k].done) return s; }
+  return null;
+}
+function newStretch(loc){
+  const st = {};
+  STRETCH.forEach(x => { const p = lastStretch(x.k); st[x.k] = { lvl:p ? stLvl(p, x) : 0, done:false }; });
+  return { id:uid(), unit:'D', loc, date:new Date().toISOString(), entries:{}, st, page:0, feel:'', pain:'', painKnee:'', note:'' };
+}
+function stretchLines(s){
+  return STRETCH.map(x => { const z = s.st[x.k]; if (!z || !z.done) return null; const l = x.l[stLvl(s, x)];
+    return x.reps ? `${x.n}: ${x.reps} Wdh.` : `${x.n}: ${l.n} (${l.t}), ${ST_SETS} × ${ST_HOLD} s${x.side ? ' pro Seite' : ''}`; }).filter(Boolean);
+}
+// Tage dieser Woche, an denen gedehnt wurde
+function stretchDays(){ const w = weekStart(new Date()); return new Set(data.sessions.filter(s => s.unit === 'D' && new Date(s.date) >= w).map(s => dayKey(s.date))); }
+function weekDots(){
+  const on = stretchDays(), w = weekStart(new Date()), now = dayKey(new Date());
+  return `<div class="week" role="img" aria-label="Diese Woche an ${on.size} Tagen gedehnt">${['Mo','Di','Mi','Do','Fr','Sa','So'].map((t, i) => { const k = dayKey(addDays(w, i)); return `<div>${t}<i class="${on.has(k) ? 'on' : ''} ${k === now ? 'now' : ''}">${on.has(k) ? '✓' : ''}</i></div>`; }).join('')}</div>`;
+}
+const stretchGoal = n => n >= ST_GOAL ? `Wochenziel geschafft: an ${n} Tagen gedehnt.` : `Diese Woche an ${n} von ${ST_GOAL} Tagen gedehnt.`;
+function stretchCard(){
+  const n = stretchDays();
+  return `<section class="card stcard"><div><h2>Dehnen</h2><p class="meta">5 Übungen, etwa 12 Minuten. ${stretchGoal(n.size)}</p></div>${weekDots()}
+    <button class="btn wide" data-act="sstart">${n.has(dayKey(new Date())) ? 'Heute noch einmal dehnen' : 'Dehnen starten'}</button></section>`;
+}
+// Ablauf einer Übung: Vorbereitung, dann alle Haltephasen mit Seitenwechsel und Pause
+function holdPhases(x){
+  const out = [{ sec:5, label:'Einrichten' }];
+  for (let i = 0; i < ST_SETS; i++){
+    if (i) out.push({ sec:x.side ? 10 : 15, label:'Pause' });
+    (x.side || ['Halten']).forEach((t, j) => { if (j) out.push({ sec:10, label:'Seite wechseln' }); out.push({ sec:ST_HOLD, label:t, hold:true, set:i + 1 }); });
+  }
+  return out;
+}
+function holdView(){
+  const ph = timer.phases[timer.idx], nx = timer.phases.slice(timer.idx + 1).find(p => p.hold), set = ph.set || (nx ? nx.set : ST_SETS);
+  return `<b>${esc(ph.label)}</b><div class="holdring"><svg viewBox="0 0 56 56" fill="none" stroke-width="5" aria-hidden="true"><circle cx="28" cy="28" r="24" stroke="var(--soft)"/><circle id="tfill" cx="28" cy="28" r="24" stroke="${ph.hold ? 'var(--unit)' : 'var(--eq)'}" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><div id="tval">${timer.paused ? Math.ceil(timer.paused / 1000) : ''}</div></div>
+    <span class="meta">${timer.paused ? 'Angehalten' : `Satz ${set} von ${ST_SETS}${nx ? `, danach: ${esc(ph.hold && nx.set === ph.set ? 'Seite wechseln' : ph.hold ? 'Pause' : nx.label)}` : ', letzter Durchgang'}`}</span>`;
+}
+const stLink = (v, t) => ({ t, u:`https://www.youtube.com/watch?v=${ST_VID}&t=${v[0]}`, src:'YouTube', ch:ST_CH + ', auf Englisch', end:v[1] });
+const BACK = off => `<button class="backbtn" data-act="prev" aria-label="Zurück" ${off ? 'disabled' : ''}><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l-7 7 7 7"/></svg></button>`;
+function renderStretch(s){
+  const n = STRETCH.length, p = Math.min(Math.max(s.page || 0, 0), n), x = STRETCH[p], run = !!timer && timer.kind === 'hold';
+  const strip = `<div class="fstrip">${STRETCH.map((y, i) => { const d = s.st[y.k].done; return `<button data-act="sgo" data-x="${i}" aria-current="${i === p}" aria-label="${y.n}${d ? ', erledigt' : ''}">${figIcon(stFig(y, stLvl(s, y)), 40)}${d ? '<i>✓</i>' : ''}</button>`; }).join('')}</div>`;
+  const where = !x ? 'Abschluss' : x.opt ? 'Zusatzübung' : `Übung ${p + 1} von ${n - 1}`;
+  let h = `<header class="stage"><div class="stagebar"><span class="grow">Dehnen</span><span>${where}</span>${MORE_BTN()}</div>${strip}${x ? figBig(stFig(x, stLvl(s, x)), x.n) : ''}</header>${moreOpen ? morePanel(s) : ''}<div class="stack page">`;
+  if (!x){
+    const c = stretchDone(s), full = s.stopped || s.kneeFlag;
+    h += `<h1>Geschafft?</h1>${sessionNotes(s)}${full ? painRow(s) + finishCard(s, true) : `<section class="card">${c ? `<h2>Gedehnt</h2><div class="detail">${stretchLines(s).map(l => `<div>${esc(l)}</div>`).join('')}</div>` : '<p>Noch keine Übung erledigt. Geh zurück und starte eine Dehnung.</p>'}
+      <label class="scalefield" style="display:block;margin-bottom:0"><span>Notiz</span><textarea data-field="note" rows="2" placeholder="z. B. links deutlich steifer">${esc(s.note)}</textarea></label></section>
+      <button class="link danger" data-act="discard">${armed === 'discard' ? 'Wirklich verwerfen? Nochmal tippen.' : 'Einheit verwerfen'}</button>`}`;
+    return h + `</div><div class="actbar"><div>${BACK(false)}<button class="btn" data-act="finish" ${c || full ? '' : 'disabled'}>Speichern</button></div></div>`;
+  }
+  const li = stLvl(s, x), l = x.l[li], z = s.st[x.k], prev = lastStretch(x.k, s.id), clip = l.v || x.v;
+  const pl = prev && x.l.length > 1 ? x.l[stLvl(prev, x)] : null;
+  h += `<div class="exhead"><div><h1 class="${x.n.length > 14 ? 'long' : ''}">${x.n}</h1><p>${z.done ? 'Erledigt ✓' : x.sub}</p></div>
+      <a class="playbtn" data-yt data-title="${esc(x.n + (l.v ? ', ' + l.n : ''))}" data-end="${clip[1]}" href="${stLink(clip).u}" target="_blank" rel="noopener noreferrer"><i>${PLAY}</i>Video</a></div>`;
+  if (run) h += `<section class="card hold" id="hold" aria-live="off"></section>`;
+  else if (x.l.length > 1) h += `<div class="lvl"><div class="seg" aria-label="Schwierigkeit">${x.l.map((q, i) => `<button data-act="slvl" data-n="${i}" aria-pressed="${i === li}">${q.n}</button>`).join('')}</div>${pl ? `<p class="last" style="margin:0">Letztes Mal (${fmtDate(prev.date)}): ${pl.n}</p>` : ''}</div>`;
+  h += `<section class="card info"><h2>${l.t}</h2><p style="margin-top:6px">${l.how}</p>${l.warn ? `<p class="warntext">${l.warn}</p>` : ''}<ul>${x.cues.map(c => `<li>${c}</li>`).join('')}</ul><p style="margin:0"><b>Spüren solltest du es:</b> ${x.feel}</p>
+      <div class="vids" style="margin-bottom:0">${vidLink(stLink(x.v, l.v ? 'Ganze Übung mit allen Stufen' : 'Übung im Video'))}</div></section>`;
+  if (!run) h += `<p class="meta">${x.reps ? '' : `${ST_SETS} × ${ST_HOLD} Sekunden${x.side ? ' pro Seite' : ''}. `}Ein kräftiges Ziehen ist in Ordnung, stechender Schmerz nicht. Dann ${x.reps ? 'bitte' : 'eine Stufe leichter oder'} auslassen.</p>${z.done || x.reps ? '' : `<button class="link" data-act="scheck">Ohne Timer als erledigt markieren</button>`}${z.done ? `<button class="link" data-act="scheck">Doch nicht erledigt</button>` : ''}`;
+  h += painRow(s) + sessionNotes(s) + '</div>';
+  let bar;
+  if (run) bar = `<div class="three">${BACK(p === 0)}<button class="btn" data-act="spause">${timer.paused ? 'Fortsetzen' : 'Anhalten'}</button><button class="btn ghost" data-act="sstop">Abbrechen</button></div>`;
+  else if (z.done) bar = x.reps ? `<div>${BACK(p === 0)}<button class="btn" data-act="next">Weiter</button></div>` : `<div class="three">${BACK(p === 0)}<button class="btn" data-act="next">Weiter</button><button class="btn ghost" data-act="shold">Nochmal</button></div>`;
+  else if (x.reps) bar = `<div class="three">${BACK(false)}<button class="btn" data-act="sdone">Erledigt</button><button class="btn ghost" data-act="next">Auslassen</button></div>`;
+  else bar = `<div class="three">${BACK(p === 0)}<button class="btn" data-act="shold">Starten</button><button class="btn ghost" data-act="next">Auslassen</button></div>`;
+  return h + `<div class="actbar">${bar}</div>`;
+}
+function stretchReview(s){
+  const n = stretchDays().size, c = stretchDone(s), num = (v, l) => `<div><b>${v}</b>${l}</div>`;
+  return `<div class="stack"><header><h1>${s.stopped ? 'Gespeichert' : 'Geschafft!'}</h1><p class="meta" style="margin-top:4px">Dehnen</p></header>
+    <div class="nums">${s.min ? num(s.min, s.min === 1 ? 'Minute' : 'Minuten') : ''}${num(c, c === 1 ? 'Übung' : 'Übungen')}</div>
+    ${s.stopped || ['mittel','stark','sehr stark'].includes(s.pain) ? '<div class="alert">Du hast Schmerzen im Sprunggelenk eingetragen. Gib bitte deiner Physio Bescheid, bevor du weitermachst.</div>' : ''}
+    <section class="card stcard"><p>${stretchGoal(n)}</p>${weekDots()}</section>
+    <button class="btn wide big" data-act="reviewdone">Fertig</button></div>`;
+}
+function stretchClick(act, b){
+  const s = data.active;
+  if (act === 'sstart'){ moreOpen = false; data.active = newStretch(startLoc); save(); window.scrollTo(0, 0); return true; }
+  if (!s || s.unit !== 'D') return false;
+  const x = STRETCH[s.page], z = x && s.st[x.k];
+  const done = () => { z.done = true; s.last = new Date().toISOString(); };
+  switch (act){
+    case 'sgo': goPage(s, +b.dataset.x); return true;
+    case 'slvl': z.lvl = +b.dataset.n; save(); return true;
+    case 'scheck': if (z.done) z.done = false; else done(); save(); return true;
+    case 'sdone': done(); goPage(s, s.page + 1); return true;
+    case 'shold': window.scrollTo(0, 0); if (window.innerHeight < 780) scrollToEl = '#hold'; runTimer(holdPhases(x), 'hold', () => { stopTimer(); done(); save(); render(); }); return true;
+    case 'spause': if (!timer) return true; if (timer.paused){ timer.end = Date.now() + timer.paused; timer.paused = 0; audioOn(); } else timer.paused = Math.max(1, timer.end - Date.now()); return true;
+    case 'sstop': stopTimer(); return true;
+  }
+  return false;
 }
 
 /* ---------- Plan bearbeiten ---------- */
@@ -1500,10 +1678,11 @@ function calendarCard(){
   let cells = '<span></span>'.repeat((m.getDay() + 6) % 7);
   for (let d = 1; d <= new Date(end - 1).getDate(); d++){
     const l = by[d], today = calOff === 0 && d === now.getDate();
-    cells += l ? `<button class="cd on" style="background:var(--${l[l.length-1].unit.toLowerCase()})" data-act="calday" data-id="${l[l.length-1].id}" aria-label="${d}. ${m.toLocaleDateString('de-AT', { month:'long' })}, ${l.map(s => s.unit === 'F' ? 'Freies Training' : 'Einheit ' + s.unit).join(' und ')}">${l.map(s => s.unit).join('').slice(0, 2)}</button>` : `<span class="cd ${today ? 'today' : ''}">${d}</span>`;
+    const top = l && (l.filter(s => s.unit !== 'D').pop() || l[l.length - 1]);
+    cells += l ? `<button class="cd on" style="background:var(--${top.unit.toLowerCase()})" data-act="calday" data-id="${top.id}" aria-label="${d}. ${m.toLocaleDateString('de-AT', { month:'long' })}, ${l.map(unitName).join(' und ')}">${[...new Set(l.map(s => s.unit))].sort((a, b) => (a === 'D') - (b === 'D')).join('').slice(0, 3)}</button>` : `<span class="cd ${today ? 'today' : ''}">${d}</span>`;
   }
   const arrow = d => `<svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  return `<section class="card"><div class="calhead"><div><h2>${m.toLocaleDateString('de-AT', { month:'long', year:'numeric' })}</h2><span class="meta">${list.length} ${list.length === 1 ? 'Einheit' : 'Einheiten'}</span></div>
+  return `<section class="card"><div class="calhead"><div><h2>${m.toLocaleDateString('de-AT', { month:'long', year:'numeric' })}</h2><span class="meta">${(n => `${n} ${n === 1 ? 'Einheit' : 'Einheiten'}`)(list.filter(s => s.unit !== 'D').length)}${(n => n ? `, ${n}-mal gedehnt` : '')(list.filter(s => s.unit === 'D').length)}</span></div>
       <button class="pmove" data-act="calprev" ${m <= first ? 'disabled' : ''} aria-label="Vorheriger Monat">${arrow('M14 4l-7 7 7 7')}</button><button class="pmove" data-act="calnext" ${calOff >= 0 ? 'disabled' : ''} aria-label="Nächster Monat">${arrow('M8 4l7 7-7 7')}</button></div>
     <div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(t => `<span class="cw">${t}</span>`).join('')}${cells}</div>
     ${streakText() ? `<p style="margin-top:12px;font-weight:700">${streakText()}</p>` : ''}</section>`;
@@ -1517,7 +1696,7 @@ function trendData(){
   const lim = trendW ? weekStart(addDays(now, -7 * (trendW - 1))) : weekStart(firstS), minStart = weekStart(addDays(now, -21));
   let from = weekStart(firstS) > lim ? weekStart(firstS) : lim; if (from > minStart) from = minStart;
   const to = addDays(weekStart(now), 7), list = data.sessions.filter(s => new Date(s.date) >= from), weeks = [];
-  for (let w = from; w < to; w = addDays(w, 7)){ const e = addDays(w, 7); weeks.push({ w, n:list.filter(s => { const d = new Date(s.date); return d >= w && d < e; }).length }); }
+  for (let w = from; w < to; w = addDays(w, 7)){ const e = addDays(w, 7); weeks.push({ w, n:list.filter(s => { const d = new Date(s.date); return s.unit !== 'D' && d >= w && d < e; }).length }); }
   return { from, to, list, weeks };
 }
 const dayMon = d => new Date(d).toLocaleDateString('de-AT', { day:'numeric', month:'numeric' });
@@ -1587,14 +1766,16 @@ function makePdf(){
 function buildReport(){
   const t = trendData(), p = makePdf(), { M, W } = p, G = '#486056', R = W - M;
   const long = d => new Date(d).toLocaleDateString('de-AT', { day:'numeric', month:'long', year:'numeric' });
-  const n = u => t.list.filter(s => s.unit === u).length, mins = t.list.map(s => s.min).filter(Boolean), stops = t.list.filter(s => s.stopped);
+  const tl = t.list.filter(s => s.unit !== 'D'), n = u => t.list.filter(s => s.unit === u).length, mins = tl.map(s => s.min).filter(Boolean), stops = t.list.filter(s => s.stopped);
   p.y += 20; p.text(M, p.y, 'Trainingsbericht', 24, { b:true });
   p.y += 18; p.text(M, p.y, `${long(t.list.length ? Math.max(t.from, +weekStart(t.list[0].date)) : t.from)} bis ${long(new Date())}`, 11, { c:G });
   // Kennzahlen
-  p.y += 40; const full = t.weeks.length, nums = [[t.list.length, 'Einheiten'],[`${n('A')} / ${n('B')} / ${n('F')}`, 'A / B / frei'],[fmtNum(Math.round(10 * t.list.length / full) / 10), 'pro Woche']];
+  p.y += 40; const full = t.weeks.length, nums = [[tl.length, 'Einheiten'],[`${n('A')} / ${n('B')} / ${n('F')}`, 'A / B / frei'],[fmtNum(Math.round(10 * tl.length / full) / 10), 'pro Woche']];
   if (mins.length) nums.push([`${Math.round(mins.reduce((a, b) => a + b, 0) / mins.length)} Min.`, 'Dauer im Schnitt']);
   nums.push([stops.length, 'wegen Schmerz beendet']);
   nums.forEach(([v, l], i) => { const x = M + i * (W - 2 * M) / nums.length; p.text(x, p.y, v, 18, { b:true }); p.text(x, p.y + 14, l, 9, { c:G }); }); p.y += 16;
+  const sd = new Set(t.list.filter(s => s.unit === 'D').map(s => dayKey(s.date))).size;
+  if (sd){ p.y += 18; p.text(M, p.y, `Zusätzlich an ${sd} ${sd === 1 ? 'Tag' : 'Tagen'} gedehnt (5 Dehnübungen, je 2 × 30 Sekunden).`, 10); }
   // Diagramme mit gemeinsamer Zeitachse
   p.head('Schmerzen und Trainingshäufigkeit');
   const L = M + 70, span = t.to - t.from, x = d => L + (new Date(d) - t.from) / span * (R - L);
@@ -1622,7 +1803,7 @@ function buildReport(){
   // Notizen und auffällige Tage
   const day = t.list.filter(s => s.note || s.stopped || s.kneeFlag || painLvl(s.pain) >= 2 || painLvl(s.painKnee) >= 2).reverse();
   if (day.length){ p.head('Notizen und auffällige Tage');
-    day.forEach(s => { p.need(34); p.y += 4; p.para(`${fmtDate(s.date)}, ${s.unit === 'F' ? 'Freies Training' : 'Einheit ' + s.unit}: Sprunggelenk ${s.pain || '–'}, Knie ${s.painKnee || '–'}, Verfassung ${s.feel || '–'}${s.stopped ? ', wegen Schmerzen beendet' : ''}`, 10, { b:true }); if (s.note) p.para(s.note, 10, { x:10 }); }); }
+    day.forEach(s => { p.need(34); p.y += 4; p.para(`${fmtDate(s.date)}, ${unitName(s)}: Sprunggelenk ${s.pain || '–'}, Knie ${s.painKnee || '–'}, Verfassung ${s.feel || '–'}${s.stopped ? ', wegen Schmerzen beendet' : ''}`, 10, { b:true }); if (s.note) p.para(s.note, 10, { x:10 }); }); }
   const notes = Object.entries(data.prefs.notes || {}).filter(([k]) => EX[k] || freeCatalog().some(c => c.k === k));
   if (notes.length){ p.head('Notizen zu Übungen'); notes.forEach(([k, v]) => p.para(`${EX[k] ? EX[k].name : freeDef(k).n}: ${v}`, 10)); }
   p.head('Aktueller Plan');
@@ -1640,7 +1821,7 @@ async function shareReport(){
 }
 
 /* ---------- Aktionen ---------- */
-function goPage(s, p){ moreOpen = false; s.page = Math.min(Math.max(p, 0), steps(s).length - 1); save(); window.scrollTo(0, 0); }
+function goPage(s, p){ moreOpen = false; if (timer && timer.kind === 'hold') stopTimer(); s.page = Math.min(Math.max(p, 0), steps(s).length - 1); save(); window.scrollTo(0, 0); }
 function markDone(s, id, i, advance){
   const set = s.entries[id].sets[i];
   set.done = true; touchSet(s, id);
@@ -1655,6 +1836,7 @@ document.addEventListener('click', e => {
   const pages = (data.prefs.view || 'pages') === 'pages';
 
   if (planClick(act, b)){ render(); return; }
+  if (stretchClick(act, b)){ render(); return; }
   switch (act){
     case 'reviewdone': reviewId = null; window.scrollTo(0, 0); break;
     case 'calprev': calOff--; break;
@@ -1720,17 +1902,17 @@ document.addEventListener('click', e => {
     }
     case 'pain':
       s.stopped = !s.stopped;
-      if (s.stopped){ stopTimer(); if (pages) s.page = steps(s).length - 1; }
+      if (s.stopped){ stopTimer(); if (pages || s.unit === 'D') s.page = steps(s).length - 1; }
       save(); window.scrollTo(0, 0); break;
     case 'knee': s.kneeFlag = !s.kneeFlag; save(); break;
     case 'feel': s.feel = s.feel === b.dataset.v ? '' : b.dataset.v; save(); break;
     case 'painlvl': s.pain = s.pain === b.dataset.v ? '' : b.dataset.v; save(); break;
     case 'kneelvl': s.painKnee = s.painKnee === b.dataset.v ? '' : b.dataset.v; save(); break;
     case 'finish':
-      s.min = sessionMinutes(s); reviewId = perfOf(s).length ? s.id : null;
+      s.min = sessionMinutes(s); reviewId = perfOf(s).length || stretchDone(s) ? s.id : null;
       delete s.page; delete s.last; delete s.pr;
       data.sessions.push(s); data.active = null; startRounds = s.rounds || startRounds; startLoc = locOf(s); freePick = false; stopTimer(); save();
-      setStatus(reviewId ? '' : s.unit === 'F' ? 'Freies Training gespeichert.' : `Einheit ${s.unit} gespeichert.`); window.scrollTo(0, 0); break;
+      setStatus(reviewId ? '' : `${unitName(s)} gespeichert.`); window.scrollTo(0, 0); break;
     case 'discard':
       if (prevArmed === 'discard'){ data.active = null; stopTimer(); save(); setStatus('Einheit verworfen.'); window.scrollTo(0, 0); }
       else armed = 'discard';
@@ -2364,7 +2546,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', app
   if (window.__restoreY && data.active) window.scrollTo(0, window.__restoreY);
   setTimeout(() => checkUpdate(false), 800);
   initOffline();
-  const last = data.sessions[data.sessions.length - 1];
+  const last = strength().pop();
   if (last){ startRounds = last.rounds || 2; startLoc = locOf(last); }
   render();
 })();

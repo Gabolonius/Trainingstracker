@@ -34,6 +34,13 @@ Eine kleine Web-App, um ein physiotherapeutisches Krafttraining am Handy zu begl
 - **Vom letzten Mal:** Satzanzahl, Wiederholungen und Gewicht werden beim nächsten Mal übernommen.
 - **Anleitung und Video** zu jedem Gerät, wie im Trainingsplan.
 
+### Dehnen
+- **Eigenes Programm:** 5 Dehnungen (Pancake, Figure Four, Hüftbeuger, Brust, Lat), dazu freiwillig *Wall Angels* für die Haltung. Je 2 × 30 Sekunden, einseitige Übungen pro Seite. Grundlage ist das Video [Literally 5 Stretches is all you Need](https://www.youtube.com/watch?v=QaKuVOhikaY) von MovementbyDavid.
+- **Schwierigkeitsstufen:** Jede Dehnung hat 2 bis 4 Stufen von *Leicht* bis *Schwer* bzw. *Profi*, jeweils mit eigener Figur und Beschreibung. Die Stufe vom letzten Mal ist vorausgewählt.
+- **Geführter Timer:** Ein Tippen startet eine Übung. Einrichten, Halten, Seitenwechsel und Pause laufen mit Ton durch und lassen sich anhalten. Zur nächsten Übung geht es per Hand weiter.
+- **Video:** Der Knopf *Video* spielt genau den Abschnitt zur Übung bzw. zur gewählten Stufe.
+- **Eigenes Wochenziel:** 5 Tage pro Woche. Dehnen zählt nicht für den A/B-Wechsel, das Kraftziel und die Wochenserie, steht aber im Kalender, im Verlauf und als Zahl im PDF-Bericht.
+
 ### Allgemein
 - **Fortschritt:** Kurve und aktueller Wert je Übung (höchstes Gewicht, sonst Wiederholungen oder Dauer). Verglichen wird nur, was am selben Ort und in derselben Maßeinheit erfasst wurde.
 - **Kalender:** Trainingstage pro Monat und Wochen in Folge mit mindestens zwei Einheiten. Wochen, in denen wegen Schmerzen abgebrochen wurde, unterbrechen die Serie nicht.
