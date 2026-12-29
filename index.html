@@ -217,6 +217,7 @@ details.info[open] summary::after,.fgrp[aria-expanded="true"] .cnt::after{transf
 .ytframe iframe{width:100%;height:100%;border:0;display:block}
 .ytout{color:#fff;text-align:center;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center}
 body.noscroll{overflow:hidden}
+nav.main,.actbar,.timer,.status,#ytbox,#qrscan{translate:0 var(--vshift,0px)}
 
 /* Freies Training */
 .tag{font-size:.86rem;font-weight:600;color:var(--muted)}
@@ -224,6 +225,9 @@ body.noscroll{overflow:hidden}
 .fhead,.fset{display:grid;grid-template-columns:16px minmax(0,.86fr) minmax(0,1.14fr) 44px;gap:6px;align-items:center}
 .fhead{margin-top:10px;font-size:.86rem;color:var(--muted);font-weight:600;text-align:center}
 .fset{padding:7px 0}
+.fextra{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.fextra label{font-size:.86rem;color:var(--muted);font-weight:600;text-align:center}
+.fextra input{margin-top:6px;color:var(--ink);text-align:center;font-family:var(--head);font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
 .fset .lbl{font-weight:700;color:var(--muted);text-align:center}
 .stepper.sm button{width:34px;height:44px;font-size:1.25rem;border-radius:17px}
 .stepper.sm output,.stepper.sm input{flex:1;min-width:0;width:100%;font-size:1.2rem;letter-spacing:-.02em}
@@ -341,7 +345,7 @@ textarea.auto{resize:none;overflow:hidden;display:block;min-height:46px}
 </script>
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-22g';
+const APP_VERSION = '2026-12-29a';
 let updateAvail = false, offlineReady = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -955,6 +959,23 @@ function mountClips(){
   clipEls.forEach((el, id) => { if (used.has(id)) return; el.v.pause(); el.v.removeAttribute('src'); if (el.url) URL.revokeObjectURL(el.url); el.remove(); clipEls.delete(id); });
 }
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.info')) mountClips(); }, true);
+
+/* ---------- Leisten am unteren Rand halten ---------- */
+// iOS ab 26 setzt den sichtbaren Bereich nach dem Schließen der Tastatur manchmal nicht zurück (WebKit 297779).
+// Fixierte Elemente schweben dann um diese Höhe zu weit oben, deshalb messen und ausgleichen.
+let kbUsed = false;
+const isTextField = el => !!el && el.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file])');
+function fixBars(){
+  const v = window.visualViewport; if (!v || !kbUsed) return;
+  const px = Math.max(0, Math.round(v.offsetTop + v.height - document.documentElement.clientHeight));
+  document.documentElement.style.setProperty('--vshift', px + 'px');
+}
+if (window.visualViewport) ['resize', 'scroll'].forEach(n => window.visualViewport.addEventListener(n, fixBars));
+window.addEventListener('scroll', fixBars, { passive:true });
+document.addEventListener('focusin', e => { if (isTextField(e.target)) kbUsed = true; });
+document.addEventListener('focusout', () => [50, 350, 800].forEach(t => setTimeout(fixBars, t)));
+// Tastatur ordentlich schließen, bevor ein Knopf die Seite neu zeichnet und das Eingabefeld entfernt
+document.addEventListener('click', e => { if (e.target.closest('button') && isTextField(document.activeElement)) document.activeElement.blur(); }, true);
 
 /* ---------- YouTube in der App abspielen ---------- */
 function ytId(u){ const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; }
@@ -1851,8 +1872,10 @@ function addFree(s, key){
 const freeStep = d => d.t === 'machine' ? 2.5 : 1;
 function freeSetUnit(d){ return d.t === 'cardio' ? 'Min.' : d.t === 'time' ? 'Sek.' : 'Wdh.'; }
 function freeLoadLabel(d){ return d.t === 'band' ? 'Band' : d.t === 'cardio' ? 'km' : (d.t === 'bw' || d.t === 'time') ? 'Zusatz-kg' : 'kg'; }
+// Zusätzliche Messwerte je Gerät: Feld, Beschriftung, Einheit
+const FREE_EXTRA = { bike:[['watt','Ø Watt','W'],['rpm','Ø RPM','RPM']] };
 function fmtSet(d, z){
-  if (d.t === 'cardio') return `${z.reps} Min.${z.load ? `, ${z.load} km` : ''}`;
+  if (d.t === 'cardio') return `${z.reps} Min.${z.load ? `, ${z.load} km` : ''}${(FREE_EXTRA[d.k] || []).map(([f,, u]) => z[f] ? `, Ø ${z[f]} ${u}` : '').join('')}`;
   if (d.t === 'time') return `${z.reps} s${z.load ? ` mit ${z.load} kg` : ''}`;
   return `${z.reps}×${z.load ? ` ${z.load} kg` : ''}`;
 }
@@ -1966,6 +1989,12 @@ function freeInfoBlock(d, x, page){
   </details>`;
 }
 
+// Durchschnittswerte werden nicht vorausgefüllt, das letzte Mal steht blass im Feld
+function freeExtra(x, xi, d, z, si){
+  const l = FREE_EXTRA[d.k]; if (!l) return '';
+  const prev = lastFree(x.k, data.active && data.active.id), old = (prev && prev.x.sets.find(o => o.done)) || {};
+  return `<div class="fextra">${l.map(([f, n]) => `<label>${n}<input class="txtload full" inputmode="numeric" data-ffield="extra" data-f="${f}" data-x="${xi}" data-s="${si}" value="${esc(z[f] || '')}" placeholder="${esc(old[f] || '–')}"></label>`).join('')}</div>`;
+}
 // Sätze einer freien Übung, gleich in Seiten- und Listenansicht
 function freeSets(x, xi, d){
   return `${d.named ? `<div class="row"><span class="lbl">Übung</span><input class="txtload" style="flex:1;min-width:0" data-ffield="label" data-x="${xi}" value="${esc(x.label)}" placeholder="z. B. Face Pull"></div>` : ''}
@@ -1975,7 +2004,7 @@ function freeSets(x, xi, d){
         <div class="stepper sm"><button data-act="fdec" data-x="${xi}" data-s="${si}" aria-label="weniger">−</button><output>${z.reps}</output><button data-act="finc" data-x="${xi}" data-s="${si}" aria-label="mehr">+</button></div>
         ${d.t === 'band' ? `<input class="txtload full" style="height:44px;padding:0 10px" data-ffield="load" data-x="${xi}" data-s="${si}" value="${esc(z.load)}" placeholder="z. B. grün" aria-label="Band">` : `<div class="stepper sm"><button data-act="fldec" data-x="${xi}" data-s="${si}" aria-label="weniger">−</button><input inputmode="decimal" data-ffield="load" data-x="${xi}" data-s="${si}" value="${esc(z.load)}" placeholder="–" aria-label="${freeLoadLabel(d)}"><button data-act="flinc" data-x="${xi}" data-s="${si}" aria-label="mehr">+</button></div>`}
         <button class="check sm" data-act="fdone" data-x="${xi}" data-s="${si}" aria-pressed="${z.done}" aria-label="Satz erledigt">✓</button>
-      </div>`).join('')}
+      </div>${freeExtra(x, xi, d, z, si)}`).join('')}
       <div class="setbtns">${d.t === 'cardio' ? '' : `<button class="btn ghost" data-act="fadd" data-x="${xi}">+ Satz</button>${x.sets.length > 1 ? `<button class="btn ghost" data-act="fpop" data-x="${xi}">− Satz</button>` : ''}`}<button class="btn ghost" style="flex:none;color:var(--warn)" data-act="frem" data-x="${xi}">Entfernen</button></div>
       ${noteField(x.k)}`;
 }
@@ -2264,6 +2293,7 @@ document.addEventListener('input', e => {
   if (!s || s.unit !== 'F') return;
   const x = s.free[+e.target.dataset.x]; if (!x) return;
   if (f === 'label'){ x.label = e.target.value; const n = document.querySelector(`#fx${e.target.dataset.x} .name`); if (n) n.textContent = freeName(freeDef(x.k), x); }
+  if (f === 'extra') x.sets[+e.target.dataset.s][e.target.dataset.f] = e.target.value.trim();
   if (f === 'load'){ const si = +e.target.dataset.s; x.sets[si].load = e.target.value; x.sets.slice(si + 1).forEach((n, k) => { if (n.done) return; n.load = e.target.value; const inp = document.querySelector(`[data-ffield=load][data-x="${e.target.dataset.x}"][data-s="${si + 1 + k}"]`); if (inp) inp.value = n.load; }); }
   save();
 });
