@@ -213,6 +213,7 @@ details.info[open] summary::after,.fgrp[aria-expanded="true"] .cnt::after{transf
 .stagesw{margin:10px auto 0;width:220px;background:var(--surface)}
 .stagesw button[aria-pressed="true"]{background:var(--unit);color:var(--on)}
 .stage .figbig + .stagesw{margin-top:6px}
+#ytbox[hidden]{display:none!important}
 #ytbox{position:fixed;inset:0;z-index:90;background:#0B1310;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(12px + var(--safet)) 0 calc(16px + var(--safeb))}
 .ytbar{display:flex;align-items:center;gap:12px;padding:0 20px}
 .ytbar b{flex:1;font-size:1.05rem;line-height:1.3}
@@ -365,7 +366,7 @@ a.playbtn{color:inherit;text-decoration:none}
 </script>
 <script>
 const KEY = 'physio-tracker-v1';
-const APP_VERSION = '2026-12-29c';
+const APP_VERSION = '2026-12-29d';
 let updateAvail = false, offlineReady = false;
 let infoState = {}, scrollToEl = null;
 try{ const v = JSON.parse(sessionStorage.getItem(KEY + '-ui') || 'null'); if (v){ infoState = v.info || {}; window.__restoreY = v.y || 0; } }catch(e){}
@@ -1027,17 +1028,48 @@ document.addEventListener('click', e => { if (e.target.closest('button') && isTe
 
 /* ---------- YouTube in der App abspielen ---------- */
 function ytId(u){ const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; }
-function closeYt(){ const o = document.getElementById('ytbox'); if (o) o.remove(); document.body.classList.remove('noscroll'); }
-function openYt(a){
-  const id = ytId(a.href), t = +(/[?&]t=(\d+)/.exec(a.href) || [])[1] || 0, end = +a.dataset.end || 0; closeYt();
-  const o = document.createElement('div'); o.id = 'ytbox'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Video');
-  o.innerHTML = `<div class="ytbar"><b></b><button class="btn" id="ytclose">Schließen</button></div>
-    <div class="ytframe"><iframe title="YouTube-Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&hl=de${t ? '&start=' + t : ''}${end ? '&end=' + end : ''}"></iframe></div>
-    <a class="ytout" target="_blank" rel="noopener noreferrer">Läuft nicht? Auf YouTube öffnen</a>`;
-  o.querySelector('b').textContent = a.dataset.title || 'Video'; o.querySelector('.ytout').href = a.href;
-  document.body.appendChild(o); document.body.classList.add('noscroll');
-  o.querySelector('#ytclose').onclick = closeYt; o.querySelector('#ytclose').focus({ preventScroll:true });
+// Abschnitte (data-end) teilen sich einen Player, der beim Schließen nur ausgeblendet wird. So läuft YouTube-Werbung höchstens einmal statt bei jeder Übung.
+let ytKeep = null;
+function ytSend(func, ...args){ const f = document.querySelector('#ytbox iframe'); if (f) f.contentWindow.postMessage(JSON.stringify({ event:'command', func, args }), '*'); }
+function closeYt(drop){
+  const o = document.getElementById('ytbox'); document.body.classList.remove('noscroll'); if (!o) return;
+  if (ytKeep && drop !== true){ ytSend('pauseVideo'); o.hidden = true; return; }
+  o.remove(); if (ytKeep) clearInterval(ytKeep.iv); ytKeep = null;
 }
+function openYt(a){
+  const id = ytId(a.href), t = +(/[?&]t=(\d+)/.exec(a.href) || [])[1] || 0, end = +a.dataset.end || 0, title = a.dataset.title || 'Video';
+  let o = document.getElementById('ytbox');
+  if (o && ytKeep && end && ytKeep.id === id){
+    Object.assign(ytKeep, { t, end, at:0 }); o.hidden = false;
+    // Läuft noch Werbung, springt der Player erst danach an die Stelle
+    if (ytKeep.main) ytSend('seekTo', t, true); else ytKeep.jump = true;
+    ytSend('playVideo');
+  } else {
+    closeYt(true);
+    o = document.createElement('div'); o.id = 'ytbox'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Video');
+    o.innerHTML = `<div class="ytbar"><b></b><button class="btn" id="ytclose">Schließen</button></div>
+    <div class="ytframe"><iframe title="YouTube-Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&hl=de${t ? '&start=' + t : ''}${end ? '&enablejsapi=1' : ''}"></iframe></div>
+    <a class="ytout" target="_blank" rel="noopener noreferrer">Läuft nicht? Auf YouTube öffnen</a>`;
+    document.body.appendChild(o);
+    if (end){
+      const f = o.querySelector('iframe');
+      ytKeep = { id, t, end, first:t, at:0, main:false, jump:false, win:f.contentWindow, iv:setInterval(() => { if (!o.hidden) f.contentWindow.postMessage(JSON.stringify({ event:'listening', id:1, channel:'widget' }), '*'); }, 1000) };
+    }
+    o.querySelector('#ytclose').onclick = () => closeYt();
+  }
+  o.querySelector('b').textContent = title; o.querySelector('.ytout').href = a.href;
+  document.body.classList.add('noscroll'); o.querySelector('#ytclose').focus({ preventScroll:true });
+}
+// Position mitlesen und am Ende des Abschnitts einmal anhalten. Werbung zählt ab 0, der Abschnitt ab seiner Startzeit.
+window.addEventListener('message', e => {
+  const k = ytKeep; if (!k || e.source !== k.win) return;
+  let c; try{ c = (JSON.parse(e.data).info || {}).currentTime; }catch(_){ return; }
+  if (typeof c !== 'number') return;
+  if (!k.main && c > k.first + .2 && c < k.first + 8) k.main = true;   // genau die Startzeit meldet der Player schon vor der Werbung
+  if (k.main && k.jump){ k.jump = false; ytSend('seekTo', k.t, true); return; }
+  if (k.main && !k.jump && k.at && k.at < k.end && c >= k.end && c < k.end + 3) ytSend('pauseVideo');
+  k.at = k.main ? c : 0;
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeYt(); });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-yt]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -1179,6 +1211,7 @@ function render(){
   document.body.className = 'unit-' + (view === 'history' ? 'A' : view === 'plan' ? planU : a ? a.unit : reviewId && reviewed() ? reviewed().unit : nextUnit()) + (inPages ? ' has-act' : '');
   applyTheme();
   document.querySelectorAll('nav.main button').forEach(b => b.setAttribute('aria-current', String(b.dataset.v === (view === 'plan' ? 'today' : view))));
+  if (ytKeep && !(a && a.unit === 'D')) closeYt(true);
   const y = window.scrollY;
   document.getElementById('main').innerHTML = view === 'history' ? renderHistory() : view === 'plan' ? renderPlan() : (a ? (a.unit === 'F' ? renderFree(a) : a.unit === 'D' ? renderStretch(a) : renderSession(a)) : reviewId && reviewed() ? renderReview(reviewed()) : renderStart());
   document.querySelectorAll('textarea.auto').forEach(fitText);
